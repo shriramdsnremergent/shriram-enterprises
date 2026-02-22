@@ -223,7 +223,7 @@ function HomePageNew() {
 
       {/* Electrician Modal */}
       {showElectricianModal && (
-        <ElectricianModal onClose={() => setShowElectricianModal(false)} />
+        <ElectricianModalNew onClose={() => setShowElectricianModal(false)} />
       )}
     </div>
   );
