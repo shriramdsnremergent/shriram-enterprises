@@ -186,6 +186,21 @@ class ProductShowcaseCreate(BaseModel):
     order: int = 0
 
 
+# Grid Box Models (Left and Right side boxes)
+class GridBox(BaseModel):
+    model_config = ConfigDict(extra="ignore")
+    id: str = Field(default_factory=lambda: str(uuid.uuid4()))
+    image_base64: str
+    position: str  # "left" or "right"
+    order: int = 0  # 0-4 for 5 boxes
+    created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+
+class GridBoxCreate(BaseModel):
+    image_base64: str
+    position: str
+    order: int = 0
+
+
 # ============= HELPER FUNCTIONS =============
 
 def hash_password(password: str) -> str:
