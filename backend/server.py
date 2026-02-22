@@ -573,6 +573,23 @@ async def delete_product(product_id: str, admin: str = Depends(get_current_admin
     return {"success": True}
 
 
+# Grid Boxes CRUD (Admin)
+@api_router.post("/admin/gridboxes", response_model=GridBox)
+async def create_grid_box(box: GridBoxCreate, admin: str = Depends(get_current_admin)):
+    box_obj = GridBox(**box.model_dump())
+    doc = box_obj.model_dump()
+    doc['created_at'] = doc['created_at'].isoformat()
+    await db.grid_boxes.insert_one(doc)
+    return box_obj
+
+@api_router.delete("/admin/gridboxes/{box_id}")
+async def delete_grid_box(box_id: str, admin: str = Depends(get_current_admin)):
+    result = await db.grid_boxes.delete_one({"id": box_id})
+    if result.deleted_count == 0:
+        raise HTTPException(status_code=404, detail="Grid box not found")
+    return {"success": True}
+
+
 # Dashboard Stats (Admin)
 @api_router.get("/admin/stats")
 async def get_dashboard_stats(admin: str = Depends(get_current_admin)):
