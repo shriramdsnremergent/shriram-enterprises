@@ -15,12 +15,13 @@ import {
   X
 } from 'lucide-react';
 import DashboardHome from '../components/admin/DashboardHome';
-import ContentManagement from '../components/admin/ContentManagement';
+import ContentManagementNew from '../components/admin/ContentManagementNew';
 import EnquiryManagement from '../components/admin/EnquiryManagement';
 import ElectricianManagement from '../components/admin/ElectricianManagement';
 import TestimonialManagement from '../components/admin/TestimonialManagement';
 import BlogManagement from '../components/admin/BlogManagement';
 import BrandProductManagement from '../components/admin/BrandProductManagement';
+import GridBoxManagement from '../components/admin/GridBoxManagement';
 
 function AdminDashboard() {
   const [sidebarOpen, setSidebarOpen] = useState(false);
