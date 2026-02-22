@@ -62,9 +62,16 @@ class TokenResponse(BaseModel):
 class SiteContent(BaseModel):
     model_config = ConfigDict(extra="ignore")
     id: str = Field(default_factory=lambda: str(uuid.uuid4()))
-    hero_title: str
-    hero_description: str
-    about_text: str
+    # Module 1 - Logo Box
+    logo_base64: Optional[str] = ""
+    # Module 2 - Center Module
+    center_module_text: str
+    center_module_size: int = 100  # Percentage: 75, 100, 125
+    # Small text box below Module 2
+    small_text_box: Optional[str] = ""
+    # Bottom Box
+    bottom_box_image: Optional[str] = ""
+    # Contact & Social
     contact_phone: str
     contact_email: str
     contact_address: str
