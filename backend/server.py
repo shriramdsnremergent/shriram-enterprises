@@ -249,9 +249,11 @@ async def initialize_default_data():
     content = await db.site_content.find_one({})
     if not content:
         default_content = SiteContent(
-            hero_title="ShriRam Enterprises",
-            hero_description="The Electrical Super Market",
-            about_text="At Shri Ram Enterprises, we bring the warmth of a neighbourhood store with the trust of a 40-year legacy. From switches and wires to lighting and home essentials, every product is carefully selected to ensure quality and long-lasting performance. Whether you're setting up a new home, upgrading your space, or seeking expert guidance, our team is always here with honest support. Step in once and experience the service, variety, and reliability our customers love — that's why we're known as The Electrical Super Market.",
+            logo_base64="",
+            center_module_text="At Shri Ram Enterprises, we bring the warmth of a neighbourhood store with the trust of a 40-year legacy. From switches and wires to lighting and home essentials, every product is carefully selected to ensure quality and long-lasting performance. Whether you're setting up a new home, upgrading your space, or seeking expert guidance, our team is always here with honest support. Step in once and experience the service, variety, and reliability our customers love — that's why we're known as The Electrical Super Market.",
+            center_module_size=100,
+            small_text_box="",
+            bottom_box_image="",
             contact_phone="+91 9876543210",
             contact_email="info@shriramenterprises.com",
             contact_address="123 Main Street, Mumbai, Maharashtra 400001",
