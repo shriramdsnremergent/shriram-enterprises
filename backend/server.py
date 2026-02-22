@@ -369,6 +369,16 @@ async def get_products():
     return products
 
 
+# Get Grid Boxes
+@api_router.get("/gridboxes", response_model=List[GridBox])
+async def get_grid_boxes():
+    boxes = await db.grid_boxes.find({}, {"_id": 0}).sort("order", 1).to_list(100)
+    for box in boxes:
+        if isinstance(box.get('created_at'), str):
+            box['created_at'] = datetime.fromisoformat(box['created_at'])
+    return boxes
+
+
 # ============= ADMIN ROUTES =============
 
 # Admin Login
