@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import axiosInstance from '../api/axios';
 import { Youtube, Instagram, Facebook, ChevronLeft, ChevronRight } from 'lucide-react';
 import EnquiryForm from '../components/EnquiryForm';
-import ElectricianModal from '../components/ElectricianModal';
+import ElectricianModalNew from '../components/ElectricianModalNew';
 
 function HomePageNew() {
   const [content, setContent] = useState(null);
