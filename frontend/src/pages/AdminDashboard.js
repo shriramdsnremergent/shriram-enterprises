@@ -177,7 +177,8 @@ function AdminDashboard() {
         <div className="p-6">
           <Routes>
             <Route path="dashboard" element={<DashboardHome />} />
-            <Route path="content" element={<ContentManagement />} />
+            <Route path="content" element={<ContentManagementNew />} />
+            <Route path="gridboxes" element={<GridBoxManagement />} />
             <Route path="enquiries" element={<EnquiryManagement />} />
             <Route path="electricians" element={<ElectricianManagement />} />
             <Route path="testimonials" element={<TestimonialManagement />} />
