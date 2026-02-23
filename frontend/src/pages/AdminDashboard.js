@@ -3,28 +3,17 @@ import { Routes, Route, Navigate, useNavigate, NavLink } from 'react-router-dom'
 import axiosInstance from '../api/axios';
 import { 
   LayoutDashboard, 
-  Users, 
-  Wrench, 
-  MessageSquare, 
-  Image as ImageIcon, 
-  Newspaper,
   Settings,
   LogOut,
   Menu,
   X,
-  Square,
-  PanelTop
+  PanelTop,
+  Share2
 } from 'lucide-react';
 import DashboardHome from '../components/admin/DashboardHome';
 import SettingsManagement from '../components/admin/SettingsManagement';
 import HeaderBarManagement from '../components/admin/HeaderBarManagement';
-import EnquiryManagement from '../components/admin/EnquiryManagement';
-import ElectricianManagement from '../components/admin/ElectricianManagement';
-import TestimonialManagement from '../components/admin/TestimonialManagement';
-import BlogManagement from '../components/admin/BlogManagement';
-import BrandManagement from '../components/admin/BrandManagement';
-import MaterialGridManagement from '../components/admin/MaterialGridManagement';
-import DescriptionBoxManagement from '../components/admin/DescriptionBoxManagement';
+import SocialMediaManagement from '../components/admin/SocialMediaManagement';
 
 function AdminDashboard() {
   const [sidebarOpen, setSidebarOpen] = useState(false);
@@ -44,7 +33,8 @@ function AdminDashboard() {
 
   const menuItems = [
     { path: '/admin/dashboard', icon: <LayoutDashboard className="w-5 h-5" />, label: 'Dashboard' },
-    { path: '/admin/header-bar', icon: <PanelTop className="w-5 h-5" />, label: 'Header Bar' },
+    { path: '/admin/header-bar', icon: <PanelTop className="w-5 h-5" />, label: '1. Header Bar' },
+    { path: '/admin/social-media', icon: <Share2 className="w-5 h-5" />, label: '2. Social Media' },
     { path: '/admin/settings', icon: <Settings className="w-5 h-5" />, label: 'Settings' },
   ];
 
