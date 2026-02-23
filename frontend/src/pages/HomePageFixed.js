@@ -6,7 +6,6 @@ function HomePageFixed() {
   const [content, setContent] = useState(null);
   const [settings, setSettings] = useState(null);
   const [grid1, setGrid1] = useState({});
-  const [grid2, setGrid2] = useState({});
   const [testimonials, setTestimonials] = useState([]);
   const [brands, setBrands] = useState([]);
   const [socialLinks, setSocialLinks] = useState([]);
@@ -30,11 +29,10 @@ function HomePageFixed() {
 
   const fetchData = async () => {
     try {
-      const [contentRes, settingsRes, grid1Res, grid2Res, testimonialsRes, brandsRes, socialRes, descBoxRes] = await Promise.all([
+      const [contentRes, settingsRes, grid1Res, testimonialsRes, brandsRes, socialRes, descBoxRes] = await Promise.all([
         axiosInstance.get('/content'),
         axiosInstance.get('/settings'),
         axiosInstance.get('/material-grid/1'),
-        axiosInstance.get('/material-grid/2'),
         axiosInstance.get('/testimonials'),
         axiosInstance.get('/brands'),
         axiosInstance.get('/social-media'),
@@ -47,18 +45,12 @@ function HomePageFixed() {
       setDescriptionBoxImage(descBoxRes.data.image_base64 || null);
       
       const g1 = {};
-      const g2 = {};
       grid1Res.data.forEach(item => {
         if (!g1[item.box_number]) g1[item.box_number] = [];
         g1[item.box_number].push(item);
       });
-      grid2Res.data.forEach(item => {
-        if (!g2[item.box_number]) g2[item.box_number] = [];
-        g2[item.box_number].push(item);
-      });
       
       setGrid1(g1);
-      setGrid2(g2);
       setTestimonials(testimonialsRes.data);
       setBrands(brandsRes.data);
       setLoading(false);
