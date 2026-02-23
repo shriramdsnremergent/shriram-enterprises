@@ -81,18 +81,18 @@ class MaterialGridImageCreate(BaseModel):
 class DescriptionBoxes(BaseModel):
     model_config = ConfigDict(extra="ignore")
     id: str = Field(default_factory=lambda: str(uuid.uuid4()))
-    description_image: str = ""  # Module 5
+    description_text: str = ""  # Module 5 - Text box
     description_visible: bool = True
-    description1_image: str = ""  # Module 6
+    description1_text: str = ""  # Module 6 - Text box
     description1_visible: bool = True
-    description2_image: str = ""  # Module 8
+    description2_image: str = ""  # Module 8 - Image
     description2_visible: bool = True
     updated_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
 
 class DescriptionBoxesUpdate(BaseModel):
-    description_image: str = ""
+    description_text: str = ""
     description_visible: bool = True
-    description1_image: str = ""
+    description1_text: str = ""
     description1_visible: bool = True
     description2_image: str = ""
     description2_visible: bool = True
