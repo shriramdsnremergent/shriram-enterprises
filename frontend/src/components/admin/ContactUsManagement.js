@@ -1,9 +1,9 @@
 import React, { useState, useEffect } from 'react';
 import axiosInstance from '../../api/axios';
-import { Save, CheckCircle, AlertCircle, Phone, MessageCircle, Mail } from 'lucide-react';
+import { Save, CheckCircle, AlertCircle, Phone, MessageCircle, Mail, MapPin } from 'lucide-react';
 
 function ContactUsManagement() {
-  const [data, setData] = useState({ phone: '', whatsapp: '', email: '' });
+  const [data, setData] = useState({ phone: '', whatsapp: '', email: '', google_maps_link: '' });
   const [loading, setLoading] = useState(false);
   const [fetching, setFetching] = useState(true);
   const [message, setMessage] = useState({ type: '', text: '' });
@@ -122,6 +122,22 @@ function ContactUsManagement() {
             placeholder="Enter email address"
             className="w-full px-4 py-3 rounded-lg bg-blue-900/50 border border-cyan-400/30 text-white placeholder-gray-500 focus:outline-none focus:border-cyan-400"
           />
+        </div>
+
+        <div>
+          <label className="flex items-center space-x-2 text-white font-semibold mb-2">
+            <MapPin className="w-5 h-5 text-blue-400" />
+            <span>Google Maps Link</span>
+          </label>
+          <input
+            type="url"
+            name="google_maps_link"
+            value={data.google_maps_link}
+            onChange={handleChange}
+            placeholder="https://maps.google.com/..."
+            className="w-full px-4 py-3 rounded-lg bg-blue-900/50 border border-cyan-400/30 text-white placeholder-gray-500 focus:outline-none focus:border-cyan-400"
+          />
+          <p className="text-gray-500 text-sm mt-1">Paste Google Maps share link for your store location</p>
         </div>
 
         <button
