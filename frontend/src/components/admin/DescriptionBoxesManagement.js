@@ -1,22 +1,17 @@
 import React, { useState, useEffect, useRef } from 'react';
 import axiosInstance from '../../api/axios';
-import { Upload, Trash2, CheckCircle, AlertCircle, Eye, EyeOff } from 'lucide-react';
+import { Upload, Trash2, CheckCircle, AlertCircle, Eye, EyeOff, Save } from 'lucide-react';
 
 function DescriptionBoxesManagement() {
   const [data, setData] = useState({
-    description_image: '', description_visible: true,
-    description1_image: '', description1_visible: true,
+    description_text: '', description_visible: true,
+    description1_text: '', description1_visible: true,
     description2_image: '', description2_visible: true
   });
   const [loading, setLoading] = useState(false);
   const [fetching, setFetching] = useState(true);
   const [message, setMessage] = useState({ type: '', text: '' });
-  
-  const fileRefs = {
-    description: useRef(null),
-    description1: useRef(null),
-    description2: useRef(null)
-  };
+  const fileRef = useRef(null);
 
   useEffect(() => {
     fetchData();
@@ -41,21 +36,17 @@ function DescriptionBoxesManagement() {
     setTimeout(() => setMessage({ type: '', text: '' }), 4000);
   };
 
-  const handleImageUpload = (field, file) => {
+  const handleImageUpload = (file) => {
     if (!file) return;
     const reader = new FileReader();
     reader.onloadend = () => {
-      setData(prev => ({ ...prev, [field]: reader.result }));
+      setData(prev => ({ ...prev, description2_image: reader.result }));
     };
     reader.readAsDataURL(file);
   };
 
   const handleToggleVisibility = (field) => {
     setData(prev => ({ ...prev, [field]: !prev[field] }));
-  };
-
-  const handleDeleteImage = (field) => {
-    setData(prev => ({ ...prev, [field]: '' }));
   };
 
   const handleSave = async () => {
@@ -75,59 +66,6 @@ function DescriptionBoxesManagement() {
     }
   };
 
-  const DescriptionBox = ({ title, imageField, visibleField, position }) => (
-    <div className="bg-blue-900/50 border border-cyan-400/30 rounded-xl p-4">
-      <div className="flex justify-between items-center mb-3">
-        <h4 className="text-white font-semibold">{title}</h4>
-        <button
-          onClick={() => handleToggleVisibility(visibleField)}
-          className={`flex items-center space-x-1 px-3 py-1 rounded-lg text-sm ${
-            data[visibleField] 
-              ? 'bg-green-500/20 text-green-300 border border-green-500' 
-              : 'bg-red-500/20 text-red-300 border border-red-500'
-          }`}
-        >
-          {data[visibleField] ? <Eye className="w-4 h-4" /> : <EyeOff className="w-4 h-4" />}
-          <span>{data[visibleField] ? 'Visible' : 'Hidden'}</span>
-        </button>
-      </div>
-      <p className="text-gray-500 text-xs mb-3">Position: {position}</p>
-      
-      {data[imageField] ? (
-        <div className="relative group">
-          <img 
-            src={data[imageField]} 
-            alt={title}
-            className="w-full h-32 object-contain bg-blue-800/30 rounded-lg"
-          />
-          <button
-            onClick={() => handleDeleteImage(imageField)}
-            className="absolute top-2 right-2 p-2 bg-red-500 rounded-lg opacity-0 group-hover:opacity-100 transition"
-          >
-            <Trash2 className="w-4 h-4 text-white" />
-          </button>
-        </div>
-      ) : (
-        <div 
-          onClick={() => fileRefs[imageField.replace('_image', '')].current?.click()}
-          className="w-full h-32 border-2 border-dashed border-cyan-400/50 rounded-lg flex items-center justify-center cursor-pointer hover:border-cyan-400 transition"
-        >
-          <div className="text-center">
-            <Upload className="w-8 h-8 text-cyan-400/50 mx-auto mb-2" />
-            <span className="text-gray-500 text-sm">Upload Image</span>
-          </div>
-        </div>
-      )}
-      <input
-        type="file"
-        ref={fileRefs[imageField.replace('_image', '')]}
-        accept="image/*"
-        onChange={(e) => handleImageUpload(imageField, e.target.files[0])}
-        className="hidden"
-      />
-    </div>
-  );
-
   if (fetching) {
     return (
       <div className="flex items-center justify-center py-12">
@@ -140,7 +78,7 @@ function DescriptionBoxesManagement() {
     <div className="space-y-6">
       <div>
         <h2 className="text-2xl font-bold text-white">Description Boxes (Module 5, 6, 8)</h2>
-        <p className="text-gray-400 mt-1">Upload images and toggle visibility for each description box</p>
+        <p className="text-gray-400 mt-1">Configure text and image descriptions with visibility toggle</p>
       </div>
 
       {message.text && (
@@ -154,33 +92,125 @@ function DescriptionBoxesManagement() {
         </div>
       )}
 
-      <div className="grid md:grid-cols-3 gap-4">
-        <DescriptionBox 
-          title="Module 5: Description" 
-          imageField="description_image" 
-          visibleField="description_visible"
-          position="Center (between grids)"
-        />
-        <DescriptionBox 
-          title="Module 6: Description 1" 
-          imageField="description1_image" 
-          visibleField="description1_visible"
-          position="Below Material Grids"
-        />
-        <DescriptionBox 
-          title="Module 8: Description 2" 
-          imageField="description2_image" 
-          visibleField="description2_visible"
-          position="Below Testimonials"
-        />
+      <div className="space-y-4">
+        {/* Module 5: Description - Text Box */}
+        <div className="bg-blue-900/50 border border-cyan-400/30 rounded-xl p-4">
+          <div className="flex justify-between items-center mb-3">
+            <div>
+              <h4 className="text-white font-semibold">Module 5: Description</h4>
+              <p className="text-gray-500 text-xs">Position: Center (between grids) - Text Box</p>
+            </div>
+            <button
+              onClick={() => handleToggleVisibility('description_visible')}
+              className={`flex items-center space-x-1 px-3 py-1 rounded-lg text-sm ${
+                data.description_visible 
+                  ? 'bg-green-500/20 text-green-300 border border-green-500' 
+                  : 'bg-red-500/20 text-red-300 border border-red-500'
+              }`}
+            >
+              {data.description_visible ? <Eye className="w-4 h-4" /> : <EyeOff className="w-4 h-4" />}
+              <span>{data.description_visible ? 'Visible' : 'Hidden'}</span>
+            </button>
+          </div>
+          <textarea
+            value={data.description_text || ''}
+            onChange={(e) => setData(prev => ({ ...prev, description_text: e.target.value }))}
+            placeholder="Enter description text..."
+            className="w-full px-4 py-3 rounded-lg bg-blue-800/50 border border-cyan-400/30 text-white placeholder-gray-500 focus:outline-none focus:border-cyan-400"
+            rows="3"
+          />
+        </div>
+
+        {/* Module 6: Description 1 - Text Box */}
+        <div className="bg-blue-900/50 border border-cyan-400/30 rounded-xl p-4">
+          <div className="flex justify-between items-center mb-3">
+            <div>
+              <h4 className="text-white font-semibold">Module 6: Description 1</h4>
+              <p className="text-gray-500 text-xs">Position: Below Material Grids - Text Box</p>
+            </div>
+            <button
+              onClick={() => handleToggleVisibility('description1_visible')}
+              className={`flex items-center space-x-1 px-3 py-1 rounded-lg text-sm ${
+                data.description1_visible 
+                  ? 'bg-green-500/20 text-green-300 border border-green-500' 
+                  : 'bg-red-500/20 text-red-300 border border-red-500'
+              }`}
+            >
+              {data.description1_visible ? <Eye className="w-4 h-4" /> : <EyeOff className="w-4 h-4" />}
+              <span>{data.description1_visible ? 'Visible' : 'Hidden'}</span>
+            </button>
+          </div>
+          <textarea
+            value={data.description1_text || ''}
+            onChange={(e) => setData(prev => ({ ...prev, description1_text: e.target.value }))}
+            placeholder="Enter description 1 text..."
+            className="w-full px-4 py-3 rounded-lg bg-blue-800/50 border border-cyan-400/30 text-white placeholder-gray-500 focus:outline-none focus:border-cyan-400"
+            rows="3"
+          />
+        </div>
+
+        {/* Module 8: Description 2 - Image */}
+        <div className="bg-blue-900/50 border border-cyan-400/30 rounded-xl p-4">
+          <div className="flex justify-between items-center mb-3">
+            <div>
+              <h4 className="text-white font-semibold">Module 8: Description 2</h4>
+              <p className="text-gray-500 text-xs">Position: Below Testimonials - Image</p>
+            </div>
+            <button
+              onClick={() => handleToggleVisibility('description2_visible')}
+              className={`flex items-center space-x-1 px-3 py-1 rounded-lg text-sm ${
+                data.description2_visible 
+                  ? 'bg-green-500/20 text-green-300 border border-green-500' 
+                  : 'bg-red-500/20 text-red-300 border border-red-500'
+              }`}
+            >
+              {data.description2_visible ? <Eye className="w-4 h-4" /> : <EyeOff className="w-4 h-4" />}
+              <span>{data.description2_visible ? 'Visible' : 'Hidden'}</span>
+            </button>
+          </div>
+          
+          {data.description2_image ? (
+            <div className="relative group">
+              <img 
+                src={data.description2_image} 
+                alt="Description 2"
+                className="w-full h-32 object-contain bg-blue-800/30 rounded-lg"
+              />
+              <button
+                onClick={() => setData(prev => ({ ...prev, description2_image: '' }))}
+                className="absolute top-2 right-2 p-2 bg-red-500 rounded-lg opacity-0 group-hover:opacity-100 transition"
+              >
+                <Trash2 className="w-4 h-4 text-white" />
+              </button>
+            </div>
+          ) : (
+            <div 
+              onClick={() => fileRef.current?.click()}
+              className="w-full h-32 border-2 border-dashed border-cyan-400/50 rounded-lg flex items-center justify-center cursor-pointer hover:border-cyan-400 transition"
+            >
+              <div className="text-center">
+                <Upload className="w-8 h-8 text-cyan-400/50 mx-auto mb-2" />
+                <span className="text-gray-500 text-sm">Upload Image</span>
+              </div>
+            </div>
+          )}
+          <input
+            type="file"
+            ref={fileRef}
+            accept="image/*"
+            onChange={(e) => handleImageUpload(e.target.files[0])}
+            className="hidden"
+          />
+        </div>
       </div>
 
       <button
         onClick={handleSave}
         disabled={loading}
-        className="w-full bg-cyan-500 hover:bg-cyan-400 text-blue-950 px-6 py-3 rounded-lg font-semibold transition disabled:opacity-50"
+        className="w-full flex items-center justify-center space-x-2 bg-cyan-500 hover:bg-cyan-400 text-blue-950 px-6 py-3 rounded-lg font-semibold transition disabled:opacity-50"
       >
-        {loading ? 'Saving...' : 'Save All Changes'}
+        <Save className="w-5 h-5" />
+        <span>{loading ? 'Saving...' : 'Save All Changes'}</span>
       </button>
     </div>
   );
