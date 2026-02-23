@@ -148,9 +148,10 @@ function AdminDashboard() {
             <Route path="description-boxes" element={<DescriptionBoxesManagement />} />
             <Route path="testimonials" element={<TestimonialsManagement />} />
             <Route path="brand-logos" element={<BrandLogosManagement />} />
+            <Route path="customer-enquiries" element={<CustomerEnquiriesManagement />} />
+            <Route path="electrician-registrations" element={<ElectricianRegistrationsManagement />} />
             <Route path="contact-us" element={<ContactUsManagement />} />
             <Route path="footer-box" element={<FooterBoxManagement />} />
-            <Route path="settings" element={<SettingsManagement />} />
             <Route path="/" element={<Navigate to="/admin/dashboard" replace />} />
           </Routes>
         </div>
