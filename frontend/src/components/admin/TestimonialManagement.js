@@ -23,6 +23,15 @@ function TestimonialManagement() {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    
+    // Check if adding new and already have 12
+    if (!editingId) {
+      if (testimonials.length >= 12) {
+        alert('Maximum 12 testimonials allowed!');
+        return;
+      }
+    }
+    
     try {
       if (editingId) {
         await axiosInstance.put(`/admin/testimonials/${editingId}`, formData);
