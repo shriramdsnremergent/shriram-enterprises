@@ -183,7 +183,7 @@ function AdminDashboard() {
             <Route path="electricians" element={<ElectricianManagement />} />
             <Route path="testimonials" element={<TestimonialManagement />} />
             <Route path="blog" element={<BlogManagement />} />
-            <Route path="brands" element={<BrandProductManagement />} />
+            <Route path="brands" element={<BrandManagement />} />
             <Route path="/" element={<Navigate to="/admin/dashboard" replace />} />
           </Routes>
         </div>
