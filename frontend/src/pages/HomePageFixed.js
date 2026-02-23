@@ -106,9 +106,6 @@ function HomePageFixed() {
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-blue-950 via-blue-900 to-blue-950">
-      {/* Logo Box with Social Media - Sticky Header */}
-      <header className="sticky top-0 z-50 bg-blue-900/95 backdrop-blur-sm border-b border-cyan-400/20 py-6 shadow-lg">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
       {/* Logo Box - Sticky Header (Image Only) */}
       <header className="sticky top-0 z-50 bg-blue-900/95 backdrop-blur-sm border-b border-cyan-400/20 py-4 shadow-lg">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
