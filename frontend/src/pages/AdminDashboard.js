@@ -3,7 +3,6 @@ import { Routes, Route, Navigate, useNavigate, NavLink } from 'react-router-dom'
 import axiosInstance from '../api/axios';
 import { 
   LayoutDashboard, 
-  FileText, 
   Users, 
   Wrench, 
   MessageSquare, 
@@ -13,11 +12,12 @@ import {
   LogOut,
   Menu,
   X,
-  Square
+  Square,
+  PanelTop
 } from 'lucide-react';
 import DashboardHome from '../components/admin/DashboardHome';
 import SettingsManagement from '../components/admin/SettingsManagement';
-import ContentManagementNew from '../components/admin/ContentManagementNew';
+import HeaderBarManagement from '../components/admin/HeaderBarManagement';
 import EnquiryManagement from '../components/admin/EnquiryManagement';
 import ElectricianManagement from '../components/admin/ElectricianManagement';
 import TestimonialManagement from '../components/admin/TestimonialManagement';
@@ -44,14 +44,8 @@ function AdminDashboard() {
 
   const menuItems = [
     { path: '/admin/dashboard', icon: <LayoutDashboard className="w-5 h-5" />, label: 'Dashboard' },
+    { path: '/admin/header-bar', icon: <PanelTop className="w-5 h-5" />, label: 'Header Bar' },
     { path: '/admin/settings', icon: <Settings className="w-5 h-5" />, label: 'Settings' },
-    { path: '/admin/description-box', icon: <Square className="w-5 h-5" />, label: 'Description Box' },
-    { path: '/admin/material-grids', icon: <ImageIcon className="w-5 h-5" />, label: 'Material Grids' },
-    { path: '/admin/enquiries', icon: <MessageSquare className="w-5 h-5" />, label: 'Enquiries' },
-    { path: '/admin/electricians', icon: <Wrench className="w-5 h-5" />, label: 'Electricians' },
-    { path: '/admin/testimonials', icon: <Users className="w-5 h-5" />, label: 'Testimonials' },
-    { path: '/admin/blog', icon: <Newspaper className="w-5 h-5" />, label: 'Blog/News' },
-    { path: '/admin/brands', icon: <ImageIcon className="w-5 h-5" />, label: 'Brand Logos' },
   ];
 
   return (
