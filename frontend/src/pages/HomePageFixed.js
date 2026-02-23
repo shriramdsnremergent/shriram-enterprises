@@ -169,19 +169,19 @@ function HomePageFixed() {
             </div>
           </div>
           
-          {/* Description Box - Center */}
+          {/* Description Box - Center (Image Module) */}
           <div className="lg:col-span-8 flex items-center justify-center">
-            {content?.description_text && content.description_text.trim() !== '' && (
-              <div className="bg-blue-800/40 backdrop-blur-sm border-2 border-cyan-400/40 rounded-2xl p-8 h-full flex items-center">
-                <p 
-                  className="text-gray-200 text-center leading-relaxed"
-                  style={{ 
-                    fontSize: `${content.description_font_size || 16}px`,
-                    fontFamily: content.description_font_family || 'Inter'
-                  }}
-                >
-                  {content.description_text}
-                </p>
+            {descriptionBoxImage ? (
+              <div className="bg-blue-800/40 backdrop-blur-sm border-2 border-cyan-400/40 rounded-2xl p-4 h-full flex items-center justify-center w-full">
+                <img 
+                  src={descriptionBoxImage} 
+                  alt="Description" 
+                  className="max-w-full max-h-full object-contain rounded-lg"
+                />
+              </div>
+            ) : (
+              <div className="bg-blue-800/20 border-2 border-dashed border-cyan-400/30 rounded-2xl p-8 h-full flex items-center justify-center w-full min-h-[300px]">
+                <p className="text-gray-500 text-center">Description Box - Upload image from Admin Panel</p>
               </div>
             )}
           </div>
