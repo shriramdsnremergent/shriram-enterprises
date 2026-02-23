@@ -178,12 +178,12 @@ function AdminDashboard() {
           <Routes>
             <Route path="dashboard" element={<DashboardHome />} />
             <Route path="content" element={<ContentManagementNew />} />
-            <Route path="gridboxes" element={<GridBoxManagement />} />
+            <Route path="material-grids" element={<MaterialGridManagement />} />
             <Route path="enquiries" element={<EnquiryManagement />} />
             <Route path="electricians" element={<ElectricianManagement />} />
             <Route path="testimonials" element={<TestimonialManagement />} />
             <Route path="blog" element={<BlogManagement />} />
-            <Route path="media" element={<BrandProductManagement />} />
+            <Route path="brands" element={<BrandProductManagement />} />
             <Route path="/" element={<Navigate to="/admin/dashboard" replace />} />
           </Routes>
         </div>
