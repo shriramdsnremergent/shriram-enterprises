@@ -20,7 +20,7 @@ import EnquiryManagement from '../components/admin/EnquiryManagement';
 import ElectricianManagement from '../components/admin/ElectricianManagement';
 import TestimonialManagement from '../components/admin/TestimonialManagement';
 import BlogManagement from '../components/admin/BlogManagement';
-import BrandProductManagement from '../components/admin/BrandProductManagement';
+import BrandManagement from '../components/admin/BrandManagement';
 import MaterialGridManagement from '../components/admin/MaterialGridManagement';
 
 function AdminDashboard() {
