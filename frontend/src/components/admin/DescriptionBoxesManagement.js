@@ -1,12 +1,24 @@
 import React, { useState, useEffect, useRef } from 'react';
 import axiosInstance from '../../api/axios';
-import { Upload, Trash2, CheckCircle, AlertCircle, Eye, EyeOff, Save } from 'lucide-react';
+import { Upload, Trash2, CheckCircle, AlertCircle, Eye, EyeOff, Save, AlignLeft, AlignCenter, AlignRight } from 'lucide-react';
+
+const FONT_OPTIONS = [
+  'Arial',
+  'Times New Roman',
+  'Georgia',
+  'Verdana',
+  'Courier New',
+  'Impact',
+  'Comic Sans MS'
+];
 
 function DescriptionBoxesManagement() {
   const [data, setData] = useState({
-    description_text: '', description_visible: true,
+    description_image: '', description_visible: true,
     description1_text: '', description1_visible: true,
-    description2_image: '', description2_visible: true
+    description1_font: 'Arial', description1_size: 18, description1_align: 'center',
+    description2_text: '', description2_visible: true,
+    description2_font: 'Arial', description2_size: 18, description2_align: 'center'
   });
   const [loading, setLoading] = useState(false);
   const [fetching, setFetching] = useState(true);
@@ -40,7 +52,7 @@ function DescriptionBoxesManagement() {
     if (!file) return;
     const reader = new FileReader();
     reader.onloadend = () => {
-      setData(prev => ({ ...prev, description2_image: reader.result }));
+      setData(prev => ({ ...prev, description_image: reader.result }));
     };
     reader.readAsDataURL(file);
   };
@@ -66,6 +78,63 @@ function DescriptionBoxesManagement() {
     }
   };
 
+  // Formatting Controls Component
+  const FormattingControls = ({ prefix }) => (
+    <div className="flex flex-wrap gap-3 mb-3 p-3 bg-blue-800/30 rounded-lg">
+      {/* Font Family */}
+      <div>
+        <label className="block text-gray-400 text-xs mb-1">Font</label>
+        <select
+          value={data[`${prefix}_font`] || 'Arial'}
+          onChange={(e) => setData(prev => ({ ...prev, [`${prefix}_font`]: e.target.value }))}
+          className="px-2 py-1 rounded bg-blue-900 border border-cyan-400/30 text-white text-sm"
+        >
+          {FONT_OPTIONS.map(font => (
+            <option key={font} value={font}>{font}</option>
+          ))}
+        </select>
+      </div>
+      
+      {/* Font Size */}
+      <div>
+        <label className="block text-gray-400 text-xs mb-1">Size (px)</label>
+        <input
+          type="number"
+          min="12"
+          max="48"
+          value={data[`${prefix}_size`] || 18}
+          onChange={(e) => setData(prev => ({ ...prev, [`${prefix}_size`]: parseInt(e.target.value) || 18 }))}
+          className="w-20 px-2 py-1 rounded bg-blue-900 border border-cyan-400/30 text-white text-sm"
+        />
+      </div>
+      
+      {/* Alignment */}
+      <div>
+        <label className="block text-gray-400 text-xs mb-1">Align</label>
+        <div className="flex space-x-1">
+          {[
+            { value: 'left', icon: <AlignLeft className="w-4 h-4" /> },
+            { value: 'center', icon: <AlignCenter className="w-4 h-4" /> },
+            { value: 'right', icon: <AlignRight className="w-4 h-4" /> }
+          ].map(({ value, icon }) => (
+            <button
+              key={value}
+              type="button"
+              onClick={() => setData(prev => ({ ...prev, [`${prefix}_align`]: value }))}
+              className={`p-2 rounded ${
+                data[`${prefix}_align`] === value
+                  ? 'bg-cyan-500 text-blue-950'
+                  : 'bg-blue-900 text-gray-400 hover:text-white'
+              }`}
+            >
+              {icon}
+            </button>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+
   if (fetching) {
     return (
       <div className="flex items-center justify-center py-12">
@@ -78,7 +147,7 @@ function DescriptionBoxesManagement() {
     <div className="space-y-6">
       <div>
         <h2 className="text-2xl font-bold text-white">Description Boxes (Module 5, 6, 8)</h2>
-        <p className="text-gray-400 mt-1">Configure text and image descriptions with visibility toggle</p>
+        <p className="text-gray-400 mt-1">Module 5: Image | Module 6 & 8: Text with formatting</p>
       </div>
 
       {message.text && (
@@ -93,12 +162,12 @@ function DescriptionBoxesManagement() {
       )}
 
       <div className="space-y-4">
-        {/* Module 5: Description - Text Box */}
+        {/* Module 5: Description - Image */}
         <div className="bg-blue-900/50 border border-cyan-400/30 rounded-xl p-4">
           <div className="flex justify-between items-center mb-3">
             <div>
               <h4 className="text-white font-semibold">Module 5: Description</h4>
-              <p className="text-gray-500 text-xs">Position: Center (between grids) - Text Box</p>
+              <p className="text-gray-500 text-xs">Position: Center (between grids) - Image</p>
             </div>
             <button
               onClick={() => handleToggleVisibility('description_visible')}
@@ -112,72 +181,16 @@ function DescriptionBoxesManagement() {
               <span>{data.description_visible ? 'Visible' : 'Hidden'}</span>
             </button>
           </div>
-          <textarea
-            value={data.description_text || ''}
-            onChange={(e) => setData(prev => ({ ...prev, description_text: e.target.value }))}
-            placeholder="Enter description text..."
-            className="w-full px-4 py-3 rounded-lg bg-blue-800/50 border border-cyan-400/30 text-white placeholder-gray-500 focus:outline-none focus:border-cyan-400"
-            rows="3"
-          />
-        </div>
-
-        {/* Module 6: Description 1 - Text Box */}
-        <div className="bg-blue-900/50 border border-cyan-400/30 rounded-xl p-4">
-          <div className="flex justify-between items-center mb-3">
-            <div>
-              <h4 className="text-white font-semibold">Module 6: Description 1</h4>
-              <p className="text-gray-500 text-xs">Position: Below Material Grids - Text Box</p>
-            </div>
-            <button
-              onClick={() => handleToggleVisibility('description1_visible')}
-              className={`flex items-center space-x-1 px-3 py-1 rounded-lg text-sm ${
-                data.description1_visible 
-                  ? 'bg-green-500/20 text-green-300 border border-green-500' 
-                  : 'bg-red-500/20 text-red-300 border border-red-500'
-              }`}
-            >
-              {data.description1_visible ? <Eye className="w-4 h-4" /> : <EyeOff className="w-4 h-4" />}
-              <span>{data.description1_visible ? 'Visible' : 'Hidden'}</span>
-            </button>
-          </div>
-          <textarea
-            value={data.description1_text || ''}
-            onChange={(e) => setData(prev => ({ ...prev, description1_text: e.target.value }))}
-            placeholder="Enter description 1 text..."
-            className="w-full px-4 py-3 rounded-lg bg-blue-800/50 border border-cyan-400/30 text-white placeholder-gray-500 focus:outline-none focus:border-cyan-400"
-            rows="3"
-          />
-        </div>
-
-        {/* Module 8: Description 2 - Image */}
-        <div className="bg-blue-900/50 border border-cyan-400/30 rounded-xl p-4">
-          <div className="flex justify-between items-center mb-3">
-            <div>
-              <h4 className="text-white font-semibold">Module 8: Description 2</h4>
-              <p className="text-gray-500 text-xs">Position: Below Testimonials - Image</p>
-            </div>
-            <button
-              onClick={() => handleToggleVisibility('description2_visible')}
-              className={`flex items-center space-x-1 px-3 py-1 rounded-lg text-sm ${
-                data.description2_visible 
-                  ? 'bg-green-500/20 text-green-300 border border-green-500' 
-                  : 'bg-red-500/20 text-red-300 border border-red-500'
-              }`}
-            >
-              {data.description2_visible ? <Eye className="w-4 h-4" /> : <EyeOff className="w-4 h-4" />}
-              <span>{data.description2_visible ? 'Visible' : 'Hidden'}</span>
-            </button>
-          </div>
           
-          {data.description2_image ? (
+          {data.description_image ? (
             <div className="relative group">
               <img 
-                src={data.description2_image} 
-                alt="Description 2"
+                src={data.description_image} 
+                alt="Description"
                 className="w-full h-32 object-contain bg-blue-800/30 rounded-lg"
               />
               <button
-                onClick={() => setData(prev => ({ ...prev, description2_image: '' }))}
+                onClick={() => setData(prev => ({ ...prev, description_image: '' }))}
                 className="absolute top-2 right-2 p-2 bg-red-500 rounded-lg opacity-0 group-hover:opacity-100 transition"
               >
                 <Trash2 className="w-4 h-4 text-white" />
@@ -200,6 +213,78 @@ function DescriptionBoxesManagement() {
             accept="image/*"
             onChange={(e) => handleImageUpload(e.target.files[0])}
             className="hidden"
+          />
+        </div>
+
+        {/* Module 6: Description 1 - Text with formatting */}
+        <div className="bg-blue-900/50 border border-cyan-400/30 rounded-xl p-4">
+          <div className="flex justify-between items-center mb-3">
+            <div>
+              <h4 className="text-white font-semibold">Module 6: Description 1</h4>
+              <p className="text-gray-500 text-xs">Position: Below Material Grids - Text Box</p>
+            </div>
+            <button
+              onClick={() => handleToggleVisibility('description1_visible')}
+              className={`flex items-center space-x-1 px-3 py-1 rounded-lg text-sm ${
+                data.description1_visible 
+                  ? 'bg-green-500/20 text-green-300 border border-green-500' 
+                  : 'bg-red-500/20 text-red-300 border border-red-500'
+              }`}
+            >
+              {data.description1_visible ? <Eye className="w-4 h-4" /> : <EyeOff className="w-4 h-4" />}
+              <span>{data.description1_visible ? 'Visible' : 'Hidden'}</span>
+            </button>
+          </div>
+          
+          <FormattingControls prefix="description1" />
+          
+          <textarea
+            value={data.description1_text || ''}
+            onChange={(e) => setData(prev => ({ ...prev, description1_text: e.target.value }))}
+            placeholder="Enter description 1 text..."
+            className="w-full px-4 py-3 rounded-lg bg-blue-800/50 border border-cyan-400/30 text-white placeholder-gray-500 focus:outline-none focus:border-cyan-400"
+            rows="3"
+            style={{
+              fontFamily: data.description1_font || 'Arial',
+              fontSize: `${data.description1_size || 18}px`,
+              textAlign: data.description1_align || 'center'
+            }}
+          />
+        </div>
+
+        {/* Module 8: Description 2 - Text with formatting */}
+        <div className="bg-blue-900/50 border border-cyan-400/30 rounded-xl p-4">
+          <div className="flex justify-between items-center mb-3">
+            <div>
+              <h4 className="text-white font-semibold">Module 8: Description 2</h4>
+              <p className="text-gray-500 text-xs">Position: Below Testimonials - Text Box</p>
+            </div>
+            <button
+              onClick={() => handleToggleVisibility('description2_visible')}
+              className={`flex items-center space-x-1 px-3 py-1 rounded-lg text-sm ${
+                data.description2_visible 
+                  ? 'bg-green-500/20 text-green-300 border border-green-500' 
+                  : 'bg-red-500/20 text-red-300 border border-red-500'
+              }`}
+            >
+              {data.description2_visible ? <Eye className="w-4 h-4" /> : <EyeOff className="w-4 h-4" />}
+              <span>{data.description2_visible ? 'Visible' : 'Hidden'}</span>
+            </button>
+          </div>
+          
+          <FormattingControls prefix="description2" />
+          
+          <textarea
+            value={data.description2_text || ''}
+            onChange={(e) => setData(prev => ({ ...prev, description2_text: e.target.value }))}
+            placeholder="Enter description 2 text..."
+            className="w-full px-4 py-3 rounded-lg bg-blue-800/50 border border-cyan-400/30 text-white placeholder-gray-500 focus:outline-none focus:border-cyan-400"
+            rows="3"
+            style={{
+              fontFamily: data.description2_font || 'Arial',
+              fontSize: `${data.description2_size || 18}px`,
+              textAlign: data.description2_align || 'center'
+            }}
           />
         </div>
       </div>
