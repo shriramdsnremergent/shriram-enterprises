@@ -616,6 +616,51 @@ async def update_social_media(data: SocialMediaUpdate, admin: str = Depends(get_
     return {"success": True, "message": "Social Media links updated successfully!"}
 
 
+# Material Grid CRUD
+@api_router.get("/admin/material-grids")
+async def admin_get_material_grids(admin: str = Depends(get_current_admin)):
+    images = await db.material_grid_images.find({}, {"_id": 0}).to_list(100)
+    return images
+
+@api_router.post("/admin/material-grid")
+async def add_material_grid_image(data: MaterialGridImageCreate, admin: str = Depends(get_current_admin)):
+    # Check if image already exists for this slot
+    existing = await db.material_grid_images.find_one({
+        "grid_number": data.grid_number,
+        "box_number": data.box_number,
+        "slot_number": data.slot_number
+    })
+    
+    image = MaterialGridImage(
+        grid_number=data.grid_number,
+        box_number=data.box_number,
+        slot_number=data.slot_number,
+        image_base64=data.image_base64
+    )
+    image.updated_at = datetime.now(timezone.utc)
+    doc = image.model_dump()
+    doc['updated_at'] = doc['updated_at'].isoformat()
+    
+    if existing:
+        await db.material_grid_images.update_one(
+            {"grid_number": data.grid_number, "box_number": data.box_number, "slot_number": data.slot_number},
+            {"$set": doc}
+        )
+    else:
+        await db.material_grid_images.insert_one(doc)
+    
+    return {"success": True, "message": "Image uploaded successfully!"}
+
+@api_router.delete("/admin/material-grid/{grid_number}/{box_number}/{slot_number}")
+async def delete_material_grid_image(grid_number: int, box_number: int, slot_number: int, admin: str = Depends(get_current_admin)):
+    await db.material_grid_images.delete_one({
+        "grid_number": grid_number,
+        "box_number": box_number,
+        "slot_number": slot_number
+    })
+    return {"success": True, "message": "Image deleted successfully!"}
+
+
 # Update Settings
 @api_router.put("/admin/settings")
 async def update_settings(settings: Settings, admin: str = Depends(get_current_admin)):
