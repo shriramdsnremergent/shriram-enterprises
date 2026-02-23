@@ -921,9 +921,10 @@ async def add_testimonial(data: TestimonialCreate, admin: str = Depends(get_curr
         raise HTTPException(status_code=400, detail="Maximum 12 testimonials allowed")
     
     testimonial = Testimonial(
+        customer_name=data.customer_name,
+        review_text=data.review_text,
+        rating=data.rating,
         image_base64=data.image_base64,
-        name=data.name,
-        text=data.text,
         order=count
     )
     doc = testimonial.model_dump()
