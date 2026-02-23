@@ -377,6 +377,18 @@ async def get_social_media():
     return social
 
 
+# Get Material Grid Images
+@api_router.get("/material-grids")
+async def get_material_grids():
+    images = await db.material_grid_images.find({}, {"_id": 0}).to_list(100)
+    return images
+
+@api_router.get("/material-grid/{grid_number}")
+async def get_material_grid(grid_number: int):
+    images = await db.material_grid_images.find({"grid_number": grid_number}, {"_id": 0}).to_list(50)
+    return images
+
+
 # Get Settings
 @api_router.get("/settings")
 async def get_settings():
