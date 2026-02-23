@@ -868,8 +868,8 @@ async def admin_get_description_boxes(admin: str = Depends(get_current_admin)):
     boxes = await db.description_boxes.find_one({}, {"_id": 0})
     if not boxes:
         return {
-            "description_image": "", "description_visible": True,
-            "description1_image": "", "description1_visible": True,
+            "description_text": "", "description_visible": True,
+            "description1_text": "", "description1_visible": True,
             "description2_image": "", "description2_visible": True
         }
     return boxes
@@ -877,9 +877,9 @@ async def admin_get_description_boxes(admin: str = Depends(get_current_admin)):
 @api_router.put("/admin/description-boxes")
 async def update_description_boxes(data: DescriptionBoxesUpdate, admin: str = Depends(get_current_admin)):
     boxes = DescriptionBoxes(
-        description_image=data.description_image,
+        description_text=data.description_text,
         description_visible=data.description_visible,
-        description1_image=data.description1_image,
+        description1_text=data.description1_text,
         description1_visible=data.description1_visible,
         description2_image=data.description2_image,
         description2_visible=data.description2_visible
