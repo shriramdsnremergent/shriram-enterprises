@@ -515,7 +515,30 @@ async def update_content(content: SiteContent, admin: str = Depends(get_current_
     doc = content.model_dump()
     doc['updated_at'] = doc['updated_at'].isoformat()
     await db.site_content.update_one({}, {"$set": doc}, upsert=True)
-    return {"success": True}
+    return {"success": True, "message": "Content updated successfully!"}
+
+
+# Description Box Image CRUD
+@api_router.get("/admin/description-box")
+async def admin_get_description_box(admin: str = Depends(get_current_admin)):
+    box = await db.description_box.find_one({}, {"_id": 0})
+    if not box:
+        return {"image_base64": ""}
+    return box
+
+@api_router.put("/admin/description-box")
+async def update_description_box(data: DescriptionBoxImageCreate, admin: str = Depends(get_current_admin)):
+    box = DescriptionBoxImage(image_base64=data.image_base64)
+    box.updated_at = datetime.now(timezone.utc)
+    doc = box.model_dump()
+    doc['updated_at'] = doc['updated_at'].isoformat()
+    await db.description_box.update_one({}, {"$set": doc}, upsert=True)
+    return {"success": True, "message": "Description Box image updated successfully!"}
+
+@api_router.delete("/admin/description-box")
+async def delete_description_box(admin: str = Depends(get_current_admin)):
+    await db.description_box.delete_many({})
+    return {"success": True, "message": "Description Box image deleted successfully!"}
 
 
 # Material Grid CRUD
