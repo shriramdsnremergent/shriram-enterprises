@@ -45,6 +45,21 @@ class HeaderBarCreate(BaseModel):
     image_base64: str
 
 
+# Social Media Model
+class SocialMedia(BaseModel):
+    model_config = ConfigDict(extra="ignore")
+    id: str = Field(default_factory=lambda: str(uuid.uuid4()))
+    facebook_link: str = ""
+    instagram_link: str = ""
+    whatsapp_link: str = ""
+    updated_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+
+class SocialMediaUpdate(BaseModel):
+    facebook_link: str = ""
+    instagram_link: str = ""
+    whatsapp_link: str = ""
+
+
 # Settings Model
 class Settings(BaseModel):
     model_config = ConfigDict(extra="ignore")
