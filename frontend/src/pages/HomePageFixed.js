@@ -438,8 +438,8 @@ function HomePageFixed() {
           </div>
         )}
 
-        {/* MODULE 10: Customer Enquiry Form - Left Aligned */}
-        <div className="max-w-md">
+        {/* MODULE 10: Customer Enquiry Form - Left Aligned with Border */}
+        <div className="max-w-md border-2 border-cyan-400/50 rounded-xl p-6">
           <h3 className="text-xl font-bold text-white mb-4">Customer Enquiry</h3>
           <CustomerEnquiryForm />
         </div>
