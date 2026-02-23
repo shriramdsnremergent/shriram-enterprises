@@ -875,6 +875,142 @@ async def delete_material_grid_image(grid_number: int, box_number: int, slot_num
     return {"success": True, "message": "Image deleted successfully!"}
 
 
+# Description Boxes CRUD (Module 5, 6, 8)
+@api_router.get("/admin/description-boxes")
+async def admin_get_description_boxes(admin: str = Depends(get_current_admin)):
+    boxes = await db.description_boxes.find_one({}, {"_id": 0})
+    if not boxes:
+        return {
+            "description_image": "", "description_visible": True,
+            "description1_image": "", "description1_visible": True,
+            "description2_image": "", "description2_visible": True
+        }
+    return boxes
+
+@api_router.put("/admin/description-boxes")
+async def update_description_boxes(data: DescriptionBoxesUpdate, admin: str = Depends(get_current_admin)):
+    boxes = DescriptionBoxes(
+        description_image=data.description_image,
+        description_visible=data.description_visible,
+        description1_image=data.description1_image,
+        description1_visible=data.description1_visible,
+        description2_image=data.description2_image,
+        description2_visible=data.description2_visible
+    )
+    boxes.updated_at = datetime.now(timezone.utc)
+    doc = boxes.model_dump()
+    doc['updated_at'] = doc['updated_at'].isoformat()
+    await db.description_boxes.update_one({}, {"$set": doc}, upsert=True)
+    return {"success": True, "message": "Description boxes updated successfully!"}
+
+
+# Testimonials CRUD (Module 7)
+@api_router.get("/admin/testimonials")
+async def admin_get_testimonials(admin: str = Depends(get_current_admin)):
+    testimonials = await db.testimonials.find({}, {"_id": 0}).sort("order", 1).to_list(12)
+    return testimonials
+
+@api_router.post("/admin/testimonial")
+async def add_testimonial(data: TestimonialCreate, admin: str = Depends(get_current_admin)):
+    count = await db.testimonials.count_documents({})
+    if count >= 12:
+        raise HTTPException(status_code=400, detail="Maximum 12 testimonials allowed")
+    
+    testimonial = Testimonial(
+        image_base64=data.image_base64,
+        name=data.name,
+        text=data.text,
+        order=count
+    )
+    doc = testimonial.model_dump()
+    doc['updated_at'] = doc['updated_at'].isoformat()
+    await db.testimonials.insert_one(doc)
+    return {"success": True, "message": "Testimonial added successfully!"}
+
+@api_router.delete("/admin/testimonial/{testimonial_id}")
+async def delete_testimonial(testimonial_id: str, admin: str = Depends(get_current_admin)):
+    await db.testimonials.delete_one({"id": testimonial_id})
+    return {"success": True, "message": "Testimonial deleted successfully!"}
+
+
+# Brand Logos CRUD (Module 9)
+@api_router.get("/admin/brand-logos")
+async def admin_get_brand_logos(admin: str = Depends(get_current_admin)):
+    logos = await db.brand_logos.find({}, {"_id": 0}).sort("order", 1).to_list(60)
+    return logos
+
+@api_router.post("/admin/brand-logo")
+async def add_brand_logo(data: BrandLogoCreate, admin: str = Depends(get_current_admin)):
+    count = await db.brand_logos.count_documents({})
+    if count >= 60:
+        raise HTTPException(status_code=400, detail="Maximum 60 brand logos allowed")
+    
+    logo = BrandLogo(
+        image_base64=data.image_base64,
+        name=data.name,
+        order=count
+    )
+    doc = logo.model_dump()
+    doc['updated_at'] = doc['updated_at'].isoformat()
+    await db.brand_logos.insert_one(doc)
+    return {"success": True, "message": "Brand logo added successfully!"}
+
+@api_router.delete("/admin/brand-logo/{logo_id}")
+async def delete_brand_logo(logo_id: str, admin: str = Depends(get_current_admin)):
+    await db.brand_logos.delete_one({"id": logo_id})
+    return {"success": True, "message": "Brand logo deleted successfully!"}
+
+
+# Customer Enquiries Admin (Module 10)
+@api_router.get("/admin/customer-enquiries")
+async def admin_get_customer_enquiries(admin: str = Depends(get_current_admin)):
+    enquiries = await db.customer_enquiries.find({}, {"_id": 0}).sort("created_at", -1).to_list(100)
+    return enquiries
+
+
+# Electrician Registrations Admin (Module 11)
+@api_router.get("/admin/electrician-registrations")
+async def admin_get_electrician_registrations(admin: str = Depends(get_current_admin)):
+    registrations = await db.electrician_registrations.find({}, {"_id": 0}).sort("created_at", -1).to_list(100)
+    return registrations
+
+
+# Contact Us CRUD (Module 12)
+@api_router.get("/admin/contact-us")
+async def admin_get_contact_us(admin: str = Depends(get_current_admin)):
+    contact = await db.contact_us.find_one({}, {"_id": 0})
+    if not contact:
+        return {"phone": "", "whatsapp": "", "email": ""}
+    return contact
+
+@api_router.put("/admin/contact-us")
+async def update_contact_us(data: ContactUsUpdate, admin: str = Depends(get_current_admin)):
+    contact = ContactUs(phone=data.phone, whatsapp=data.whatsapp, email=data.email)
+    contact.updated_at = datetime.now(timezone.utc)
+    doc = contact.model_dump()
+    doc['updated_at'] = doc['updated_at'].isoformat()
+    await db.contact_us.update_one({}, {"$set": doc}, upsert=True)
+    return {"success": True, "message": "Contact info updated successfully!"}
+
+
+# Footer Box CRUD (Module 13)
+@api_router.get("/admin/footer-box")
+async def admin_get_footer_box(admin: str = Depends(get_current_admin)):
+    footer = await db.footer_box.find_one({}, {"_id": 0})
+    if not footer:
+        return {"box1_image": "", "box2_image": "", "box3_image": ""}
+    return footer
+
+@api_router.put("/admin/footer-box")
+async def update_footer_box(data: FooterBoxUpdate, admin: str = Depends(get_current_admin)):
+    footer = FooterBox(box1_image=data.box1_image, box2_image=data.box2_image, box3_image=data.box3_image)
+    footer.updated_at = datetime.now(timezone.utc)
+    doc = footer.model_dump()
+    doc['updated_at'] = doc['updated_at'].isoformat()
+    await db.footer_box.update_one({}, {"$set": doc}, upsert=True)
+    return {"success": True, "message": "Footer box updated successfully!"}
+
+
 # Update Settings
 @api_router.put("/admin/settings")
 async def update_settings(settings: Settings, admin: str = Depends(get_current_admin)):
