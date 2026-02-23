@@ -1,10 +1,15 @@
 import React, { useState, useEffect, useRef } from 'react';
 import axiosInstance from '../../api/axios';
-import { Upload, Trash2, CheckCircle, AlertCircle, Plus } from 'lucide-react';
+import { Upload, Trash2, CheckCircle, AlertCircle, Plus, Star } from 'lucide-react';
 
 function TestimonialsManagement() {
   const [testimonials, setTestimonials] = useState([]);
-  const [newTestimonial, setNewTestimonial] = useState({ image_base64: '', name: '', text: '' });
+  const [newTestimonial, setNewTestimonial] = useState({ 
+    customer_name: '', 
+    review_text: '', 
+    rating: 5, 
+    image_base64: '' 
+  });
   const [loading, setLoading] = useState(false);
   const [fetching, setFetching] = useState(true);
   const [message, setMessage] = useState({ type: '', text: '' });
@@ -43,8 +48,8 @@ function TestimonialsManagement() {
   };
 
   const handleAdd = async () => {
-    if (!newTestimonial.image_base64) {
-      showMessage('error', 'Please upload an image');
+    if (!newTestimonial.customer_name || !newTestimonial.review_text) {
+      showMessage('error', 'Please fill customer name and review text');
       return;
     }
     
@@ -55,7 +60,7 @@ function TestimonialsManagement() {
       });
       if (response.data.success) {
         showMessage('success', response.data.message);
-        setNewTestimonial({ image_base64: '', name: '', text: '' });
+        setNewTestimonial({ customer_name: '', review_text: '', rating: 5, image_base64: '' });
         fetchTestimonials();
       }
     } catch (error) {
@@ -95,7 +100,7 @@ function TestimonialsManagement() {
     <div className="space-y-6">
       <div>
         <h2 className="text-2xl font-bold text-white">Testimonials (Module 7)</h2>
-        <p className="text-gray-400 mt-1">Add up to 12 testimonials (4-box carousel grid)</p>
+        <p className="text-gray-400 mt-1">Add up to 12 testimonials - 4 box carousel grid</p>
         <p className="text-cyan-400 text-sm mt-1">{testimonials.length}/12 testimonials added</p>
       </div>
 
@@ -114,18 +119,20 @@ function TestimonialsManagement() {
       {testimonials.length < 12 && (
         <div className="bg-blue-800/50 border border-cyan-400/30 rounded-xl p-4">
           <h3 className="text-white font-semibold mb-4">Add New Testimonial</h3>
-          <div className="grid md:grid-cols-4 gap-4">
+          <div className="grid md:grid-cols-2 gap-4">
+            {/* Image Upload */}
             <div>
+              <label className="block text-gray-300 text-sm mb-2">Customer Photo (Optional)</label>
               {newTestimonial.image_base64 ? (
-                <div className="relative">
+                <div className="relative w-24 h-24">
                   <img 
                     src={newTestimonial.image_base64} 
                     alt="Preview"
-                    className="w-full h-24 object-cover rounded-lg"
+                    className="w-24 h-24 object-cover rounded-full"
                   />
                   <button
                     onClick={() => setNewTestimonial(prev => ({ ...prev, image_base64: '' }))}
-                    className="absolute top-1 right-1 p-1 bg-red-500 rounded-full"
+                    className="absolute -top-1 -right-1 p-1 bg-red-500 rounded-full"
                   >
                     <Trash2 className="w-3 h-3 text-white" />
                   </button>
@@ -133,7 +140,7 @@ function TestimonialsManagement() {
               ) : (
                 <div 
                   onClick={() => fileRef.current?.click()}
-                  className="w-full h-24 border-2 border-dashed border-cyan-400/50 rounded-lg flex items-center justify-center cursor-pointer hover:border-cyan-400 transition"
+                  className="w-24 h-24 border-2 border-dashed border-cyan-400/50 rounded-full flex items-center justify-center cursor-pointer hover:border-cyan-400 transition"
                 >
                   <Upload className="w-6 h-6 text-cyan-400/50" />
                 </div>
@@ -146,47 +153,88 @@ function TestimonialsManagement() {
                 className="hidden"
               />
             </div>
-            <input
-              type="text"
-              placeholder="Name"
-              value={newTestimonial.name}
-              onChange={(e) => setNewTestimonial(prev => ({ ...prev, name: e.target.value }))}
-              className="px-3 py-2 rounded-lg bg-blue-900/50 border border-cyan-400/30 text-white placeholder-gray-500"
-            />
-            <input
-              type="text"
-              placeholder="Testimonial text"
-              value={newTestimonial.text}
-              onChange={(e) => setNewTestimonial(prev => ({ ...prev, text: e.target.value }))}
-              className="px-3 py-2 rounded-lg bg-blue-900/50 border border-cyan-400/30 text-white placeholder-gray-500"
-            />
-            <button
-              onClick={handleAdd}
-              disabled={loading}
-              className="flex items-center justify-center space-x-2 bg-cyan-500 hover:bg-cyan-400 text-blue-950 px-4 py-2 rounded-lg font-semibold transition disabled:opacity-50"
-            >
-              <Plus className="w-5 h-5" />
-              <span>{loading ? 'Adding...' : 'Add'}</span>
-            </button>
+
+            {/* Form Fields */}
+            <div className="space-y-3">
+              <div>
+                <label className="block text-gray-300 text-sm mb-1">Customer Name *</label>
+                <input
+                  type="text"
+                  value={newTestimonial.customer_name}
+                  onChange={(e) => setNewTestimonial(prev => ({ ...prev, customer_name: e.target.value }))}
+                  className="w-full px-3 py-2 rounded-lg bg-blue-900/50 border border-cyan-400/30 text-white"
+                  placeholder="Enter customer name"
+                />
+              </div>
+              
+              <div>
+                <label className="block text-gray-300 text-sm mb-1">Rating</label>
+                <div className="flex space-x-1">
+                  {[1, 2, 3, 4, 5].map(star => (
+                    <button
+                      key={star}
+                      type="button"
+                      onClick={() => setNewTestimonial(prev => ({ ...prev, rating: star }))}
+                      className="p-1"
+                    >
+                      <Star 
+                        className={`w-6 h-6 ${star <= newTestimonial.rating ? 'text-yellow-400 fill-yellow-400' : 'text-gray-500'}`} 
+                      />
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              <div>
+                <label className="block text-gray-300 text-sm mb-1">Review Text *</label>
+                <textarea
+                  value={newTestimonial.review_text}
+                  onChange={(e) => setNewTestimonial(prev => ({ ...prev, review_text: e.target.value }))}
+                  className="w-full px-3 py-2 rounded-lg bg-blue-900/50 border border-cyan-400/30 text-white"
+                  placeholder="Enter review text"
+                  rows="2"
+                />
+              </div>
+
+              <button
+                onClick={handleAdd}
+                disabled={loading}
+                className="w-full flex items-center justify-center space-x-2 bg-cyan-500 hover:bg-cyan-400 text-blue-950 px-4 py-2 rounded-lg font-semibold transition disabled:opacity-50"
+              >
+                <Plus className="w-5 h-5" />
+                <span>{loading ? 'Adding...' : 'Add Testimonial'}</span>
+              </button>
+            </div>
           </div>
         </div>
       )}
 
-      {/* Existing Testimonials */}
+      {/* Existing Testimonials Grid */}
       <div className="grid md:grid-cols-4 gap-4">
         {testimonials.map((t) => (
-          <div key={t.id} className="bg-blue-900/50 border border-cyan-400/30 rounded-xl p-3 relative group">
-            {t.image_base64 && (
-              <img src={t.image_base64} alt={t.name} className="w-full h-20 object-cover rounded-lg mb-2" />
-            )}
-            <p className="text-white font-semibold text-sm">{t.name || 'No name'}</p>
-            <p className="text-gray-400 text-xs truncate">{t.text || 'No text'}</p>
+          <div key={t.id} className="bg-blue-800/50 border border-cyan-400/30 rounded-xl p-4 relative group">
             <button
               onClick={() => handleDelete(t.id)}
               className="absolute top-2 right-2 p-1 bg-red-500 rounded-full opacity-0 group-hover:opacity-100 transition"
             >
               <Trash2 className="w-3 h-3 text-white" />
             </button>
+            
+            {t.image_base64 && (
+              <img src={t.image_base64} alt={t.customer_name} className="w-16 h-16 rounded-full mx-auto mb-3 object-cover" />
+            )}
+            
+            <div className="flex justify-center mb-2">
+              {[1, 2, 3, 4, 5].map(star => (
+                <Star 
+                  key={star}
+                  className={`w-4 h-4 ${star <= t.rating ? 'text-yellow-400 fill-yellow-400' : 'text-gray-500'}`} 
+                />
+              ))}
+            </div>
+            
+            <p className="text-white font-semibold text-sm text-center">{t.customer_name}</p>
+            <p className="text-gray-400 text-xs text-center mt-1 line-clamp-2">"{t.review_text}"</p>
           </div>
         ))}
       </div>
