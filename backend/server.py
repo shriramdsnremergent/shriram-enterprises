@@ -81,21 +81,36 @@ class MaterialGridImageCreate(BaseModel):
 class DescriptionBoxes(BaseModel):
     model_config = ConfigDict(extra="ignore")
     id: str = Field(default_factory=lambda: str(uuid.uuid4()))
-    description_text: str = ""  # Module 5 - Text box
+    # Module 5 - Image
+    description_image: str = ""
     description_visible: bool = True
-    description1_text: str = ""  # Module 6 - Text box
+    # Module 6 - Text with formatting
+    description1_text: str = ""
     description1_visible: bool = True
-    description2_image: str = ""  # Module 8 - Image
+    description1_font: str = "Arial"
+    description1_size: int = 18
+    description1_align: str = "center"
+    # Module 8 - Text with formatting
+    description2_text: str = ""
     description2_visible: bool = True
+    description2_font: str = "Arial"
+    description2_size: int = 18
+    description2_align: str = "center"
     updated_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
 
 class DescriptionBoxesUpdate(BaseModel):
-    description_text: str = ""
+    description_image: str = ""
     description_visible: bool = True
     description1_text: str = ""
     description1_visible: bool = True
-    description2_image: str = ""
+    description1_font: str = "Arial"
+    description1_size: int = 18
+    description1_align: str = "center"
+    description2_text: str = ""
     description2_visible: bool = True
+    description2_font: str = "Arial"
+    description2_size: int = 18
+    description2_align: str = "center"
 
 
 # Testimonial Model (Module 7) - Restored old format
