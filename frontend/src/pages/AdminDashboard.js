@@ -1,6 +1,5 @@
 import React, { useState, useEffect } from 'react';
 import { Routes, Route, Navigate, useNavigate, NavLink } from 'react-router-dom';
-import axiosInstance from '../api/axios';
 import { 
   LayoutDashboard, 
   Settings,
@@ -9,13 +8,23 @@ import {
   X,
   PanelTop,
   Share2,
-  Grid3X3
+  Grid3X3,
+  FileImage,
+  MessageSquareQuote,
+  Building2,
+  Phone,
+  LayoutGrid
 } from 'lucide-react';
 import DashboardHome from '../components/admin/DashboardHome';
 import SettingsManagement from '../components/admin/SettingsManagement';
 import HeaderBarManagement from '../components/admin/HeaderBarManagement';
 import SocialMediaManagement from '../components/admin/SocialMediaManagement';
 import MaterialGridsManagement from '../components/admin/MaterialGridsManagement';
+import DescriptionBoxesManagement from '../components/admin/DescriptionBoxesManagement';
+import TestimonialsManagement from '../components/admin/TestimonialsManagement';
+import BrandLogosManagement from '../components/admin/BrandLogosManagement';
+import ContactUsManagement from '../components/admin/ContactUsManagement';
+import FooterBoxManagement from '../components/admin/FooterBoxManagement';
 
 function AdminDashboard() {
   const [sidebarOpen, setSidebarOpen] = useState(false);
@@ -38,6 +47,11 @@ function AdminDashboard() {
     { path: '/admin/header-bar', icon: <PanelTop className="w-5 h-5" />, label: '1. Header Bar' },
     { path: '/admin/social-media', icon: <Share2 className="w-5 h-5" />, label: '2. Social Media' },
     { path: '/admin/material-grids', icon: <Grid3X3 className="w-5 h-5" />, label: '3-4. Material Grids' },
+    { path: '/admin/description-boxes', icon: <FileImage className="w-5 h-5" />, label: '5-6-8. Descriptions' },
+    { path: '/admin/testimonials', icon: <MessageSquareQuote className="w-5 h-5" />, label: '7. Testimonials' },
+    { path: '/admin/brand-logos', icon: <Building2 className="w-5 h-5" />, label: '9. Brand Logos' },
+    { path: '/admin/contact-us', icon: <Phone className="w-5 h-5" />, label: '12. Contact Us' },
+    { path: '/admin/footer-box', icon: <LayoutGrid className="w-5 h-5" />, label: '13. Footer Box' },
     { path: '/admin/settings', icon: <Settings className="w-5 h-5" />, label: 'Settings' },
   ];
 
@@ -45,41 +59,32 @@ function AdminDashboard() {
     <div className="min-h-screen bg-blue-950 flex">
       {/* Sidebar - Desktop */}
       <aside className="hidden md:block w-64 bg-blue-900 border-r border-cyan-400/20">
-        <div className="p-6">
-          <div className="flex items-center space-x-3 mb-8">
-            <div className="w-10 h-10 bg-cyan-400 rounded-full flex items-center justify-center">
-              <svg className="w-6 h-6 text-blue-950" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z" />
-              </svg>
-            </div>
-            <div>
-              <h2 className="text-white font-bold">Admin Panel</h2>
-              <p className="text-cyan-400 text-xs">ShriRam Enterprises</p>
-            </div>
-          </div>
-
-          <nav className="space-y-2">
-            {menuItems.map((item) => (
-              <NavLink
-                key={item.path}
-                to={item.path}
-                className={({ isActive }) =>
-                  `flex items-center space-x-3 px-4 py-3 rounded-lg transition ${
-                    isActive
-                      ? 'bg-cyan-500 text-blue-950 font-semibold'
-                      : 'text-gray-300 hover:bg-blue-800 hover:text-white'
-                  }`
-                }
-              >
-                {item.icon}
-                <span>{item.label}</span>
-              </NavLink>
-            ))}
-          </nav>
-
+        <div className="p-4 border-b border-cyan-400/20">
+          <h1 className="text-xl font-bold text-cyan-400">Admin Panel</h1>
+          <p className="text-gray-400 text-sm">ShriRam Enterprises</p>
+        </div>
+        <nav className="p-4 space-y-1">
+          {menuItems.map(item => (
+            <NavLink
+              key={item.path}
+              to={item.path}
+              className={({ isActive }) =>
+                `flex items-center space-x-3 px-4 py-3 rounded-lg transition ${
+                  isActive 
+                    ? 'bg-cyan-500 text-blue-950' 
+                    : 'text-gray-300 hover:bg-blue-800'
+                }`
+              }
+            >
+              {item.icon}
+              <span className="text-sm">{item.label}</span>
+            </NavLink>
+          ))}
+        </nav>
+        <div className="absolute bottom-4 left-4 right-4">
           <button
             onClick={handleLogout}
-            className="w-full flex items-center space-x-3 px-4 py-3 rounded-lg text-red-400 hover:bg-red-500/20 transition mt-8"
+            className="w-full flex items-center space-x-3 px-4 py-3 text-red-400 hover:bg-red-500/20 rounded-lg transition"
           >
             <LogOut className="w-5 h-5" />
             <span>Logout</span>
@@ -87,90 +92,61 @@ function AdminDashboard() {
         </div>
       </aside>
 
+      {/* Mobile Header */}
+      <div className="md:hidden fixed top-0 left-0 right-0 bg-blue-900 border-b border-cyan-400/20 z-50">
+        <div className="flex items-center justify-between p-4">
+          <h1 className="text-lg font-bold text-cyan-400">Admin Panel</h1>
+          <button onClick={() => setSidebarOpen(!sidebarOpen)} className="text-white">
+            {sidebarOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
+          </button>
+        </div>
+      </div>
+
       {/* Mobile Sidebar */}
       {sidebarOpen && (
-        <div className="md:hidden fixed inset-0 z-50 bg-black/70 backdrop-blur-sm">
-          <aside className="w-64 bg-blue-900 h-full">
-            <div className="p-6">
-              <div className="flex justify-between items-center mb-8">
-                <div className="flex items-center space-x-3">
-                  <div className="w-10 h-10 bg-cyan-400 rounded-full flex items-center justify-center">
-                    <svg className="w-6 h-6 text-blue-950" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z" />
-                    </svg>
-                  </div>
-                  <div>
-                    <h2 className="text-white font-bold">Admin Panel</h2>
-                    <p className="text-cyan-400 text-xs">ShriRam Enterprises</p>
-                  </div>
-                </div>
-                <button onClick={() => setSidebarOpen(false)} className="text-white">
-                  <X className="w-6 h-6" />
-                </button>
-              </div>
-
-              <nav className="space-y-2">
-                {menuItems.map((item) => (
-                  <NavLink
-                    key={item.path}
-                    to={item.path}
-                    onClick={() => setSidebarOpen(false)}
-                    className={({ isActive }) =>
-                      `flex items-center space-x-3 px-4 py-3 rounded-lg transition ${
-                        isActive
-                          ? 'bg-cyan-500 text-blue-950 font-semibold'
-                          : 'text-gray-300 hover:bg-blue-800 hover:text-white'
-                      }`
-                    }
-                  >
-                    {item.icon}
-                    <span>{item.label}</span>
-                  </NavLink>
-                ))}
-              </nav>
-
-              <button
-                onClick={() => {
-                  handleLogout();
-                  setSidebarOpen(false);
-                }}
-                className="w-full flex items-center space-x-3 px-4 py-3 rounded-lg text-red-400 hover:bg-red-500/20 transition mt-8"
+        <div className="md:hidden fixed inset-0 bg-blue-950/90 z-40 pt-16">
+          <nav className="p-4 space-y-1">
+            {menuItems.map(item => (
+              <NavLink
+                key={item.path}
+                to={item.path}
+                onClick={() => setSidebarOpen(false)}
+                className={({ isActive }) =>
+                  `flex items-center space-x-3 px-4 py-3 rounded-lg transition ${
+                    isActive 
+                      ? 'bg-cyan-500 text-blue-950' 
+                      : 'text-gray-300 hover:bg-blue-800'
+                  }`
+                }
               >
-                <LogOut className="w-5 h-5" />
-                <span>Logout</span>
-              </button>
-            </div>
-          </aside>
+                {item.icon}
+                <span>{item.label}</span>
+              </NavLink>
+            ))}
+            <button
+              onClick={handleLogout}
+              className="w-full flex items-center space-x-3 px-4 py-3 text-red-400 hover:bg-red-500/20 rounded-lg transition"
+            >
+              <LogOut className="w-5 h-5" />
+              <span>Logout</span>
+            </button>
+          </nav>
         </div>
       )}
 
       {/* Main Content */}
-      <main className="flex-1 overflow-auto">
-        {/* Header */}
-        <header className="bg-blue-900 border-b border-cyan-400/20 p-4 sticky top-0 z-40">
-          <div className="flex items-center justify-between">
-            <button
-              onClick={() => setSidebarOpen(true)}
-              className="md:hidden text-white"
-            >
-              <Menu className="w-6 h-6" />
-            </button>
-            <h1 className="text-xl md:text-2xl font-bold text-white">
-              Dashboard
-            </h1>
-            <a href="/" className="text-cyan-400 hover:text-cyan-300 transition text-sm">
-              View Website →
-            </a>
-          </div>
-        </header>
-
-        {/* Content */}
+      <main className="flex-1 md:ml-0 pt-16 md:pt-0">
         <div className="p-6">
           <Routes>
             <Route path="dashboard" element={<DashboardHome />} />
             <Route path="header-bar" element={<HeaderBarManagement />} />
             <Route path="social-media" element={<SocialMediaManagement />} />
             <Route path="material-grids" element={<MaterialGridsManagement />} />
+            <Route path="description-boxes" element={<DescriptionBoxesManagement />} />
+            <Route path="testimonials" element={<TestimonialsManagement />} />
+            <Route path="brand-logos" element={<BrandLogosManagement />} />
+            <Route path="contact-us" element={<ContactUsManagement />} />
+            <Route path="footer-box" element={<FooterBoxManagement />} />
             <Route path="settings" element={<SettingsManagement />} />
             <Route path="/" element={<Navigate to="/admin/dashboard" replace />} />
           </Routes>
