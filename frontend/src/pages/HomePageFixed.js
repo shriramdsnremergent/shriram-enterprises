@@ -393,10 +393,10 @@ function HomePageFixed() {
             ))}
           </div>
 
-          {/* MODULE 5: Description (Center) - Text Box */}
+          {/* MODULE 5: Description (Center) - Image */}
           <div className="flex-1 flex items-center justify-center">
-            {descBoxes?.description_visible && descBoxes?.description_text && (
-              <p className="text-gray-200 text-center text-lg leading-relaxed">{descBoxes.description_text}</p>
+            {descBoxes?.description_visible && descBoxes?.description_image && (
+              <img src={descBoxes.description_image} alt="Description" className="max-w-full max-h-full object-contain" />
             )}
           </div>
 
@@ -408,10 +408,18 @@ function HomePageFixed() {
           </div>
         </div>
 
-        {/* MODULE 6: Description 1 - Text Box */}
+        {/* MODULE 6: Description 1 - Text with formatting */}
         {descBoxes?.description1_visible && descBoxes?.description1_text && (
-          <div className="text-center">
-            <p className="text-gray-200 text-lg leading-relaxed">{descBoxes.description1_text}</p>
+          <div>
+            <p style={{
+              fontFamily: descBoxes.description1_font || 'Arial',
+              fontSize: `${descBoxes.description1_size || 18}px`,
+              textAlign: descBoxes.description1_align || 'center',
+              color: '#e5e7eb',
+              lineHeight: '1.6'
+            }}>
+              {descBoxes.description1_text}
+            </p>
           </div>
         )}
 
