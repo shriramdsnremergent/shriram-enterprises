@@ -1084,23 +1084,6 @@ async def delete_testimonial(testimonial_id: str, admin: str = Depends(get_curre
     return {"success": True}
 
 
-# Brands CRUD
-@api_router.post("/admin/brands")
-async def create_brand(brand: BrandLogoCreate, admin: str = Depends(get_current_admin)):
-    brand_obj = BrandLogo(**brand.model_dump())
-    doc = brand_obj.model_dump()
-    doc['created_at'] = doc['created_at'].isoformat()
-    await db.brands.insert_one(doc)
-    return {"success": True}
-
-@api_router.delete("/admin/brands/{brand_id}")
-async def delete_brand(brand_id: str, admin: str = Depends(get_current_admin)):
-    result = await db.brands.delete_one({"id": brand_id})
-    if result.deleted_count == 0:
-        raise HTTPException(status_code=404, detail="Brand not found")
-    return {"success": True}
-
-
 # Social Media CRUD
 @api_router.get("/admin/social-media")
 async def get_all_social_media(admin: str = Depends(get_current_admin)):
