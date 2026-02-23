@@ -34,6 +34,17 @@ security = HTTPBearer()
 
 # ============= MODELS =============
 
+# Header Bar Model
+class HeaderBar(BaseModel):
+    model_config = ConfigDict(extra="ignore")
+    id: str = Field(default_factory=lambda: str(uuid.uuid4()))
+    image_base64: str = ""
+    updated_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+
+class HeaderBarCreate(BaseModel):
+    image_base64: str
+
+
 # Settings Model
 class Settings(BaseModel):
     model_config = ConfigDict(extra="ignore")
