@@ -1,10 +1,10 @@
 import React, { useState, useEffect, useRef } from 'react';
 import axiosInstance from '../../api/axios';
-import { Upload, Trash2 } from 'lucide-react';
+import { Upload, Trash2, CheckCircle } from 'lucide-react';
 
 function MaterialGridManagement() {
   const [grid1, setGrid1] = useState({});
-  const [grid2, setGrid2] = useState({});
+  const [success, setSuccess] = useState('');
 
   useEffect(() => {
     fetchGrids();
@@ -12,30 +12,23 @@ function MaterialGridManagement() {
 
   const fetchGrids = async () => {
     try {
-      const [grid1Res, grid2Res] = await Promise.all([
-        axiosInstance.get('/material-grid/1'),
-        axiosInstance.get('/material-grid/2')
-      ]);
+      const grid1Res = await axiosInstance.get('/material-grid/1');
       
-      // Organize by box number and slot
       const g1 = {};
-      const g2 = {};
-      
       grid1Res.data.forEach(item => {
         if (!g1[item.box_number]) g1[item.box_number] = {};
         g1[item.box_number][item.image_slot] = item;
       });
       
-      grid2Res.data.forEach(item => {
-        if (!g2[item.box_number]) g2[item.box_number] = {};
-        g2[item.box_number][item.image_slot] = item;
-      });
-      
       setGrid1(g1);
-      setGrid2(g2);
     } catch (error) {
       console.error('Error:', error);
     }
+  };
+
+  const showSuccess = (msg) => {
+    setSuccess(msg);
+    setTimeout(() => setSuccess(''), 3000);
   };
 
   const handleImageUpload = async (gridNumber, boxNumber, imageSlot, file) => {
@@ -52,8 +45,11 @@ function MaterialGridManagement() {
           border_color: '#22d3ee',
           border_style: 'solid',
           border_width: 2
+        }, {
+          headers: { Authorization: `Bearer ${localStorage.getItem('admin_token')}` }
         });
         fetchGrids();
+        showSuccess('Image uploaded successfully!');
       } catch (error) {
         console.error('Error:', error);
         alert('Failed to upload image');
@@ -65,8 +61,11 @@ function MaterialGridManagement() {
   const handleDelete = async (itemId) => {
     if (window.confirm('Delete this image?')) {
       try {
-        await axiosInstance.delete(`/admin/material-grid/${itemId}`);
+        await axiosInstance.delete(`/admin/material-grid/${itemId}`, {
+          headers: { Authorization: `Bearer ${localStorage.getItem('admin_token')}` }
+        });
         fetchGrids();
+        showSuccess('Image deleted successfully!');
       } catch (error) {
         console.error('Error:', error);
       }
@@ -129,22 +128,19 @@ function MaterialGridManagement() {
       <h2 className="text-3xl font-bold text-white mb-8">Material Grid Management</h2>
       <p className="text-gray-300 mb-6">Upload 3 rotating images for each box. Images will carousel automatically on the website.</p>
 
-      {/* Material Grid 1 */}
-      <div className="mb-12">
-        <h3 className="text-2xl font-bold text-cyan-400 mb-4">Material Grid 1 (Left Side)</h3>
+      {success && (
+        <div className="mb-6 p-4 bg-green-500/20 border border-green-500 rounded-lg text-green-300 flex items-center space-x-2">
+          <CheckCircle className="w-5 h-5" />
+          <span>{success}</span>
+        </div>
+      )}
+
+      {/* Material Grid 1 - Only one grid now */}
+      <div>
+        <h3 className="text-2xl font-bold text-cyan-400 mb-4">Product Images (6 Boxes)</h3>
         <div className="grid md:grid-cols-3 gap-4">
           {[0, 1, 2, 3, 4, 5].map(boxNum => (
             <GridBox key={boxNum} gridNumber={1} boxNumber={boxNum} grid={grid1} />
-          ))}
-        </div>
-      </div>
-
-      {/* Material Grid 2 */}
-      <div>
-        <h3 className="text-2xl font-bold text-cyan-400 mb-4">Material Grid 2 (Right Side)</h3>
-        <div className="grid md:grid-cols-3 gap-4">
-          {[0, 1, 2, 3, 4, 5].map(boxNum => (
-            <GridBox key={boxNum} gridNumber={2} boxNumber={boxNum} grid={grid2} />
           ))}
         </div>
       </div>
