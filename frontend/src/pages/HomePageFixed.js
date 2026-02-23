@@ -10,6 +10,7 @@ function HomePageFixed() {
   const [testimonials, setTestimonials] = useState([]);
   const [brands, setBrands] = useState([]);
   const [socialLinks, setSocialLinks] = useState([]);
+  const [descriptionBoxImage, setDescriptionBoxImage] = useState(null);
   const [testimonialIndex, setTestimonialIndex] = useState(0);
   const [loading, setLoading] = useState(true);
   const [showElectricianModal, setShowElectricianModal] = useState(false);
@@ -29,19 +30,21 @@ function HomePageFixed() {
 
   const fetchData = async () => {
     try {
-      const [contentRes, settingsRes, grid1Res, grid2Res, testimonialsRes, brandsRes, socialRes] = await Promise.all([
+      const [contentRes, settingsRes, grid1Res, grid2Res, testimonialsRes, brandsRes, socialRes, descBoxRes] = await Promise.all([
         axiosInstance.get('/content'),
         axiosInstance.get('/settings'),
         axiosInstance.get('/material-grid/1'),
         axiosInstance.get('/material-grid/2'),
         axiosInstance.get('/testimonials'),
         axiosInstance.get('/brands'),
-        axiosInstance.get('/social-media')
+        axiosInstance.get('/social-media'),
+        axiosInstance.get('/description-box')
       ]);
       
       setContent(contentRes.data);
       setSettings(settingsRes.data);
       setSocialLinks(socialRes.data);
+      setDescriptionBoxImage(descBoxRes.data.image_base64 || null);
       
       const g1 = {};
       const g2 = {};
