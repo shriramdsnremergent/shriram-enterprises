@@ -565,6 +565,28 @@ async def delete_header_bar(admin: str = Depends(get_current_admin)):
     return {"success": True, "message": "Header Bar image deleted successfully!"}
 
 
+# Social Media CRUD
+@api_router.get("/admin/social-media")
+async def admin_get_social_media(admin: str = Depends(get_current_admin)):
+    social = await db.social_media_links.find_one({}, {"_id": 0})
+    if not social:
+        return {"facebook_link": "", "instagram_link": "", "whatsapp_link": ""}
+    return social
+
+@api_router.put("/admin/social-media")
+async def update_social_media(data: SocialMediaUpdate, admin: str = Depends(get_current_admin)):
+    social = SocialMedia(
+        facebook_link=data.facebook_link,
+        instagram_link=data.instagram_link,
+        whatsapp_link=data.whatsapp_link
+    )
+    social.updated_at = datetime.now(timezone.utc)
+    doc = social.model_dump()
+    doc['updated_at'] = doc['updated_at'].isoformat()
+    await db.social_media_links.update_one({}, {"$set": doc}, upsert=True)
+    return {"success": True, "message": "Social Media links updated successfully!"}
+
+
 # Update Settings
 @api_router.put("/admin/settings")
 async def update_settings(settings: Settings, admin: str = Depends(get_current_admin)):
