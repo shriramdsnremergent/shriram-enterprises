@@ -885,21 +885,29 @@ async def admin_get_description_boxes(admin: str = Depends(get_current_admin)):
     boxes = await db.description_boxes.find_one({}, {"_id": 0})
     if not boxes:
         return {
-            "description_text": "", "description_visible": True,
+            "description_image": "", "description_visible": True,
             "description1_text": "", "description1_visible": True,
-            "description2_image": "", "description2_visible": True
+            "description1_font": "Arial", "description1_size": 18, "description1_align": "center",
+            "description2_text": "", "description2_visible": True,
+            "description2_font": "Arial", "description2_size": 18, "description2_align": "center"
         }
     return boxes
 
 @api_router.put("/admin/description-boxes")
 async def update_description_boxes(data: DescriptionBoxesUpdate, admin: str = Depends(get_current_admin)):
     boxes = DescriptionBoxes(
-        description_text=data.description_text,
+        description_image=data.description_image,
         description_visible=data.description_visible,
         description1_text=data.description1_text,
         description1_visible=data.description1_visible,
-        description2_image=data.description2_image,
-        description2_visible=data.description2_visible
+        description1_font=data.description1_font,
+        description1_size=data.description1_size,
+        description1_align=data.description1_align,
+        description2_text=data.description2_text,
+        description2_visible=data.description2_visible,
+        description2_font=data.description2_font,
+        description2_size=data.description2_size,
+        description2_align=data.description2_align
     )
     boxes.updated_at = datetime.now(timezone.utc)
     doc = boxes.model_dump()
