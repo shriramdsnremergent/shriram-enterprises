@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import axiosInstance from '../../api/axios';
-import { Save, Upload } from 'lucide-react';
+import { Save, Upload, CheckCircle } from 'lucide-react';
 
 function ContentManagementNew() {
   const [content, setContent] = useState(null);
@@ -8,7 +8,6 @@ function ContentManagementNew() {
   const [success, setSuccess] = useState(false);
   const [error, setError] = useState('');
   const logoInputRef = useRef(null);
-  const bottomBoxInputRef = useRef(null);
 
   useEffect(() => {
     fetchContent();
@@ -44,7 +43,9 @@ function ContentManagementNew() {
     setError('');
 
     try {
-      await axiosInstance.put('/admin/content', content);
+      await axiosInstance.put('/admin/content', content, {
+        headers: { Authorization: `Bearer ${localStorage.getItem('admin_token')}` }
+      });
       setSuccess(true);
       setTimeout(() => setSuccess(false), 3000);
     } catch (err) {
@@ -63,8 +64,9 @@ function ContentManagementNew() {
       <h2 className="text-3xl font-bold text-white mb-8">Content Management</h2>
 
       {success && (
-        <div className="mb-6 p-4 bg-green-500/20 border border-green-500 rounded-lg text-green-300">
-          ✅ Content updated successfully!
+        <div className="mb-6 p-4 bg-green-500/20 border border-green-500 rounded-lg text-green-300 flex items-center space-x-2">
+          <CheckCircle className="w-5 h-5" />
+          <span>Content updated successfully!</span>
         </div>
       )}
 
@@ -75,9 +77,9 @@ function ContentManagementNew() {
       )}
 
       <form onSubmit={handleSubmit} className="space-y-6">
-        {/* Module 1 - Logo Box */}
+        {/* Logo Box */}
         <div className="bg-blue-900/50 border border-cyan-400/30 rounded-2xl p-6">
-          <h3 className="text-xl font-bold text-white mb-4">Module 1 - Logo Box</h3>
+          <h3 className="text-xl font-bold text-white mb-4">Logo</h3>
           <div>
             <label className="block text-white font-semibold mb-2">Logo Image</label>
             {content.logo_base64 && (
@@ -101,82 +103,21 @@ function ContentManagementNew() {
           </div>
         </div>
 
-        {/* Module 2 - Center Module */}
+        {/* Electrician Section Title */}
         <div className="bg-blue-900/50 border border-cyan-400/30 rounded-2xl p-6">
-          <h3 className="text-xl font-bold text-white mb-4">Module 2 - Center Module Text</h3>
-          
-          <div className="space-y-4">
-            <div>
-              <label className="block text-white font-semibold mb-2">Center Text</label>
-              <textarea
-                name="center_module_text"
-                value={content.center_module_text}
-                onChange={handleChange}
-                rows="8"
-                className="w-full px-4 py-3 rounded-lg bg-blue-800/50 border border-cyan-400/30 text-white placeholder-gray-400 focus:outline-none focus:border-cyan-400 transition"
-              ></textarea>
-            </div>
-
-            <div>
-              <label className="block text-white font-semibold mb-2">Text Size (%)</label>
-              <select
-                name="center_module_size"
-                value={content.center_module_size}
-                onChange={handleChange}
-                className="w-full px-4 py-3 rounded-lg bg-blue-800/50 border border-cyan-400/30 text-white"
-              >
-                <option value="75">75% (Small)</option>
-                <option value="100">100% (Normal)</option>
-                <option value="125">125% (Large)</option>
-              </select>
-            </div>
-          </div>
-        </div>
-
-        {/* Small Text Box */}
-        <div className="bg-blue-900/50 border border-cyan-400/30 rounded-2xl p-6">
-          <h3 className="text-xl font-bold text-white mb-4">Small Text Box (Below Module 2)</h3>
+          <h3 className="text-xl font-bold text-white mb-4">Electrician Section</h3>
           <div>
-            <label className="block text-white font-semibold mb-2">Text (Max 100 characters)</label>
+            <label className="block text-white font-semibold mb-2">Section Title</label>
             <input
               type="text"
-              name="small_text_box"
-              value={content.small_text_box}
+              name="electrician_box_title"
+              value={content.electrician_box_title || 'For Electricians'}
               onChange={handleChange}
-              maxLength="100"
               className="w-full px-4 py-3 rounded-lg bg-blue-800/50 border border-cyan-400/30 text-white placeholder-gray-400 focus:outline-none focus:border-cyan-400 transition"
-              placeholder="Enter text (max 100 characters)"
+              placeholder="For Electricians"
             />
-            <p className="text-gray-400 text-sm mt-2">{content.small_text_box?.length || 0}/100 characters</p>
           </div>
         </div>
-
-        {/* Bottom Box */}
-        <div className="bg-blue-900/50 border border-cyan-400/30 rounded-2xl p-6">
-          <h3 className="text-xl font-bold text-white mb-4">Bottom Box Image</h3>
-          <div>
-            {content.bottom_box_image && (
-              <img src={content.bottom_box_image} alt="Bottom Box" className="w-full max-h-48 object-cover mb-4 rounded" />
-            )}
-            <input
-              type="file"
-              ref={bottomBoxInputRef}
-              accept="image/*"
-              onChange={(e) => handleImageUpload(e, 'bottom_box_image')}
-              className="hidden"
-            />
-            <button
-              type="button"
-              onClick={() => bottomBoxInputRef.current.click()}
-              className="bg-cyan-500 text-blue-950 px-6 py-2 rounded-lg font-semibold hover:bg-cyan-400 flex items-center space-x-2"
-            >
-              <Upload className="w-4 h-4" />
-              <span>Upload Bottom Box Image</span>
-            </button>
-          </div>
-        </div>
-
-        {/* Contact Information and Social Media Links moved to Settings */}
 
         <button
           type="submit"
