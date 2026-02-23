@@ -60,6 +60,23 @@ class SocialMediaUpdate(BaseModel):
     whatsapp_link: str = ""
 
 
+# Material Grid Model (for carousel boxes)
+class MaterialGridImage(BaseModel):
+    model_config = ConfigDict(extra="ignore")
+    id: str = Field(default_factory=lambda: str(uuid.uuid4()))
+    grid_number: int  # 1 or 2
+    box_number: int  # 0-5 (6 boxes per grid)
+    slot_number: int  # 0-2 (3 images per box)
+    image_base64: str
+    updated_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+
+class MaterialGridImageCreate(BaseModel):
+    grid_number: int
+    box_number: int
+    slot_number: int
+    image_base64: str
+
+
 # Settings Model
 class Settings(BaseModel):
     model_config = ConfigDict(extra="ignore")
