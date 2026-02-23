@@ -518,6 +518,29 @@ async def admin_login(credentials: AdminLogin):
     return TokenResponse(access_token=access_token)
 
 
+# Header Bar CRUD
+@api_router.get("/admin/header-bar")
+async def admin_get_header_bar(admin: str = Depends(get_current_admin)):
+    header = await db.header_bar.find_one({}, {"_id": 0})
+    if not header:
+        return {"image_base64": ""}
+    return header
+
+@api_router.put("/admin/header-bar")
+async def update_header_bar(data: HeaderBarCreate, admin: str = Depends(get_current_admin)):
+    header = HeaderBar(image_base64=data.image_base64)
+    header.updated_at = datetime.now(timezone.utc)
+    doc = header.model_dump()
+    doc['updated_at'] = doc['updated_at'].isoformat()
+    await db.header_bar.update_one({}, {"$set": doc}, upsert=True)
+    return {"success": True, "message": "Header Bar image updated successfully!"}
+
+@api_router.delete("/admin/header-bar")
+async def delete_header_bar(admin: str = Depends(get_current_admin)):
+    await db.header_bar.delete_many({})
+    return {"success": True, "message": "Header Bar image deleted successfully!"}
+
+
 # Update Settings
 @api_router.put("/admin/settings")
 async def update_settings(settings: Settings, admin: str = Depends(get_current_admin)):
