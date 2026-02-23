@@ -428,10 +428,18 @@ function HomePageFixed() {
           <TestimonialCarousel testimonials={testimonials} />
         )}
 
-        {/* MODULE 8: Description 2 */}
-        {descBoxes?.description2_visible && descBoxes?.description2_image && (
-          <div className="flex justify-center">
-            <img src={descBoxes.description2_image} alt="Description 2" className="max-w-full object-contain" />
+        {/* MODULE 8: Description 2 - Text with formatting */}
+        {descBoxes?.description2_visible && descBoxes?.description2_text && (
+          <div>
+            <p style={{
+              fontFamily: descBoxes.description2_font || 'Arial',
+              fontSize: `${descBoxes.description2_size || 18}px`,
+              textAlign: descBoxes.description2_align || 'center',
+              color: '#e5e7eb',
+              lineHeight: '1.6'
+            }}>
+              {descBoxes.description2_text}
+            </p>
           </div>
         )}
 
