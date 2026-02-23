@@ -454,7 +454,7 @@ function HomePageFixed() {
         </div>
 
         {/* MODULE 12: Contact Us */}
-        {contactUs && (contactUs.phone || contactUs.whatsapp || contactUs.email) && (
+        {contactUs && (contactUs.phone || contactUs.whatsapp || contactUs.email || contactUs.google_maps_link) && (
           <div className="bg-blue-800/30 rounded-xl p-6">
             <h3 className="text-xl font-bold text-white mb-4">Contact Us</h3>
             <div className="flex flex-wrap gap-6">
@@ -475,6 +475,19 @@ function HomePageFixed() {
                   <Mail className="w-5 h-5 text-red-400" />
                   <span>{contactUs.email}</span>
                 </div>
+              )}
+              {contactUs.google_maps_link && (
+                <a 
+                  href={contactUs.google_maps_link} 
+                  target="_blank" 
+                  rel="noopener noreferrer"
+                  className="flex items-center space-x-2 text-blue-400 hover:text-blue-300 transition"
+                >
+                  <svg className="w-5 h-5" viewBox="0 0 24 24" fill="currentColor">
+                    <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z"/>
+                  </svg>
+                  <span>View on Google Maps</span>
+                </a>
               )}
             </div>
           </div>
