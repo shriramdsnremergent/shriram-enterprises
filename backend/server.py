@@ -516,6 +516,93 @@ async def get_material_grid(grid_number: int):
     return images
 
 
+# Get Description Boxes (Module 5, 6, 8)
+@api_router.get("/description-boxes")
+async def get_description_boxes():
+    boxes = await db.description_boxes.find_one({}, {"_id": 0})
+    if not boxes:
+        return {
+            "description_image": "", "description_visible": True,
+            "description1_image": "", "description1_visible": True,
+            "description2_image": "", "description2_visible": True
+        }
+    return boxes
+
+
+# Get Testimonials (Module 7)
+@api_router.get("/testimonials")
+async def get_testimonials():
+    testimonials = await db.testimonials.find({}, {"_id": 0}).sort("order", 1).to_list(12)
+    return testimonials
+
+
+# Get Brand Logos (Module 9)
+@api_router.get("/brand-logos")
+async def get_brand_logos():
+    logos = await db.brand_logos.find({}, {"_id": 0}).sort("order", 1).to_list(60)
+    return logos
+
+
+# Submit Customer Enquiry (Module 10)
+@api_router.post("/customer-enquiry")
+async def submit_customer_enquiry(data: CustomerEnquiryCreate):
+    enquiry = CustomerEnquiry(
+        name=data.name,
+        phone=data.phone,
+        address=data.address,
+        enquiry_for=data.enquiry_for,
+        description=data.description
+    )
+    doc = enquiry.model_dump()
+    doc['created_at'] = doc['created_at'].isoformat()
+    await db.customer_enquiries.insert_one(doc)
+    return {"success": True, "message": "Enquiry submitted successfully!"}
+
+
+# Submit Electrician Registration (Module 11)
+@api_router.post("/electrician-registration")
+async def submit_electrician_registration(data: ElectricianRegistrationCreate):
+    # Validate phone number (10 digits)
+    if not data.phone.isdigit() or len(data.phone) != 10:
+        raise HTTPException(status_code=400, detail="Phone number must be 10 digits")
+    if not data.whatsapp.isdigit() or len(data.whatsapp) != 10:
+        raise HTTPException(status_code=400, detail="WhatsApp number must be 10 digits")
+    
+    registration = ElectricianRegistration(
+        name=data.name,
+        phone=data.phone,
+        whatsapp=data.whatsapp,
+        alternate_phone=data.alternate_phone,
+        photo_base64=data.photo_base64,
+        address=data.address,
+        experience=data.experience,
+        instagram_id=data.instagram_id,
+        facebook_id=data.facebook_id
+    )
+    doc = registration.model_dump()
+    doc['created_at'] = doc['created_at'].isoformat()
+    await db.electrician_registrations.insert_one(doc)
+    return {"success": True, "message": "Registration submitted successfully!"}
+
+
+# Get Contact Us (Module 12)
+@api_router.get("/contact-us")
+async def get_contact_us():
+    contact = await db.contact_us.find_one({}, {"_id": 0})
+    if not contact:
+        return {"phone": "", "whatsapp": "", "email": ""}
+    return contact
+
+
+# Get Footer Box (Module 13)
+@api_router.get("/footer-box")
+async def get_footer_box():
+    footer = await db.footer_box.find_one({}, {"_id": 0})
+    if not footer:
+        return {"box1_image": "", "box2_image": "", "box3_image": ""}
+    return footer
+
+
 # Get Settings
 @api_router.get("/settings")
 async def get_settings():
