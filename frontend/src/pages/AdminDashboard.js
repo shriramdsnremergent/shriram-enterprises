@@ -15,6 +15,7 @@ import {
   X
 } from 'lucide-react';
 import DashboardHome from '../components/admin/DashboardHome';
+import SettingsManagement from '../components/admin/SettingsManagement';
 import ContentManagementNew from '../components/admin/ContentManagementNew';
 import EnquiryManagement from '../components/admin/EnquiryManagement';
 import ElectricianManagement from '../components/admin/ElectricianManagement';
