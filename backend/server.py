@@ -985,12 +985,12 @@ async def admin_get_electrician_registrations(admin: str = Depends(get_current_a
 async def admin_get_contact_us(admin: str = Depends(get_current_admin)):
     contact = await db.contact_us.find_one({}, {"_id": 0})
     if not contact:
-        return {"phone": "", "whatsapp": "", "email": ""}
+        return {"phone": "", "whatsapp": "", "email": "", "google_maps_link": ""}
     return contact
 
 @api_router.put("/admin/contact-us")
 async def update_contact_us(data: ContactUsUpdate, admin: str = Depends(get_current_admin)):
-    contact = ContactUs(phone=data.phone, whatsapp=data.whatsapp, email=data.email)
+    contact = ContactUs(phone=data.phone, whatsapp=data.whatsapp, email=data.email, google_maps_link=data.google_maps_link)
     contact.updated_at = datetime.now(timezone.utc)
     doc = contact.model_dump()
     doc['updated_at'] = doc['updated_at'].isoformat()
