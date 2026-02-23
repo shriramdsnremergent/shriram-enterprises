@@ -56,8 +56,8 @@ function HomePageFixed() {
               )}
             </div>
             
-            {/* MODULE 2: Social Media - Right side */}
-            <div className="w-32 flex justify-end space-x-3">
+            {/* MODULE 2: Social Media - Right side (Vertical) */}
+            <div className="w-32 flex flex-col items-end space-y-2">
               {socialLinks?.facebook_link && (
                 <a 
                   href={socialLinks.facebook_link} 
