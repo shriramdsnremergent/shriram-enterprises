@@ -184,6 +184,7 @@ function AdminDashboard() {
             <Route path="dashboard" element={<DashboardHome />} />
             <Route path="settings" element={<SettingsManagement />} />
             <Route path="content" element={<ContentManagementNew />} />
+            <Route path="description-box" element={<DescriptionBoxManagement />} />
             <Route path="material-grids" element={<MaterialGridManagement />} />
             <Route path="enquiries" element={<EnquiryManagement />} />
             <Route path="electricians" element={<ElectricianManagement />} />
