@@ -327,6 +327,15 @@ async def root():
     return {"message": "ShriRam Enterprises API v2"}
 
 
+# Get Header Bar
+@api_router.get("/header-bar")
+async def get_header_bar():
+    header = await db.header_bar.find_one({}, {"_id": 0})
+    if not header:
+        return {"image_base64": ""}
+    return header
+
+
 # Get Settings
 @api_router.get("/settings")
 async def get_settings():
