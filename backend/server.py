@@ -98,20 +98,22 @@ class DescriptionBoxesUpdate(BaseModel):
     description2_visible: bool = True
 
 
-# Testimonial Model (Module 7)
+# Testimonial Model (Module 7) - Restored old format
 class Testimonial(BaseModel):
     model_config = ConfigDict(extra="ignore")
     id: str = Field(default_factory=lambda: str(uuid.uuid4()))
+    customer_name: str = ""
+    review_text: str = ""
+    rating: int = 5
     image_base64: str = ""
-    name: str = ""
-    text: str = ""
     order: int = 0
     updated_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
 
 class TestimonialCreate(BaseModel):
+    customer_name: str
+    review_text: str
+    rating: int = 5
     image_base64: str = ""
-    name: str = ""
-    text: str = ""
 
 
 # Brand Logo Model (Module 9)
