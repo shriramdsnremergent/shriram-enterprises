@@ -378,6 +378,17 @@ async def get_social_media():
     return links
 
 
+# Get Description Box Image
+@api_router.get("/description-box")
+async def get_description_box():
+    box = await db.description_box.find_one({}, {"_id": 0})
+    if not box:
+        return {"image_base64": ""}
+    if isinstance(box.get('updated_at'), str):
+        box['updated_at'] = datetime.fromisoformat(box['updated_at'])
+    return box
+
+
 # Get END Boxes
 @api_router.get("/end-boxes")
 async def get_end_boxes():
