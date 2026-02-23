@@ -176,19 +176,21 @@ class ElectricianRegistrationCreate(BaseModel):
     facebook_id: str = ""
 
 
-# Contact Us Model (Module 12)
+# Contact Us Model (Module 12) - Added Google Maps
 class ContactUs(BaseModel):
     model_config = ConfigDict(extra="ignore")
     id: str = Field(default_factory=lambda: str(uuid.uuid4()))
     phone: str = ""
     whatsapp: str = ""
     email: str = ""
+    google_maps_link: str = ""
     updated_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
 
 class ContactUsUpdate(BaseModel):
     phone: str = ""
     whatsapp: str = ""
     email: str = ""
+    google_maps_link: str = ""
 
 
 # Footer Box Model (Module 13)
