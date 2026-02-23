@@ -155,8 +155,9 @@ function HomePageFixed() {
 
       <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
         
-        {/* Material Grids */}
+        {/* Material Grids with Description Box in Center */}
         <div className="grid lg:grid-cols-12 gap-6 mb-12">
+          {/* Material Grid 1 - Left */}
           <div className="lg:col-span-2">
             <div className="grid grid-cols-2 lg:grid-cols-1 gap-4">
               {[0, 1, 2, 3, 4, 5].map(boxNum => (
@@ -164,7 +165,25 @@ function HomePageFixed() {
               ))}
             </div>
           </div>
-          <div className="lg:col-span-8"></div>
+          
+          {/* Description Box - Center */}
+          <div className="lg:col-span-8 flex items-center justify-center">
+            {content?.description_text && content.description_text.trim() !== '' && (
+              <div className="bg-blue-800/40 backdrop-blur-sm border-2 border-cyan-400/40 rounded-2xl p-8 h-full flex items-center">
+                <p 
+                  className="text-gray-200 text-center leading-relaxed"
+                  style={{ 
+                    fontSize: `${content.description_font_size || 16}px`,
+                    fontFamily: content.description_font_family || 'Inter'
+                  }}
+                >
+                  {content.description_text}
+                </p>
+              </div>
+            )}
+          </div>
+          
+          {/* Material Grid 2 - Right */}
           <div className="lg:col-span-2">
             <div className="grid grid-cols-2 lg:grid-cols-1 gap-4">
               {[0, 1, 2, 3, 4, 5].map(boxNum => (
