@@ -166,6 +166,7 @@ function AdminDashboard() {
           <Routes>
             <Route path="dashboard" element={<DashboardHome />} />
             <Route path="header-bar" element={<HeaderBarManagement />} />
+            <Route path="social-media" element={<SocialMediaManagement />} />
             <Route path="settings" element={<SettingsManagement />} />
             <Route path="/" element={<Navigate to="/admin/dashboard" replace />} />
           </Routes>
