@@ -70,12 +70,17 @@ function TestimonialCarousel({ testimonials }) {
   return (
     <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
       {visibleTestimonials.map((t, idx) => (
-        <div key={idx} className="bg-blue-800/30 rounded-lg p-4 text-center">
+        <div key={idx} className="bg-blue-800/50 border border-cyan-400/30 rounded-xl p-4 text-center">
           {t.image_base64 && (
-            <img src={t.image_base64} alt={t.name} className="w-16 h-16 rounded-full mx-auto mb-2 object-cover" />
+            <img src={t.image_base64} alt={t.customer_name} className="w-16 h-16 rounded-full mx-auto mb-2 object-cover" />
           )}
-          <p className="text-white font-semibold text-sm">{t.name}</p>
-          <p className="text-gray-400 text-xs mt-1">{t.text}</p>
+          <div className="flex justify-center mb-2">
+            {[1, 2, 3, 4, 5].map(star => (
+              <span key={star} className={`text-sm ${star <= t.rating ? 'text-yellow-400' : 'text-gray-500'}`}>★</span>
+            ))}
+          </div>
+          <p className="text-white font-semibold text-sm">{t.customer_name}</p>
+          <p className="text-gray-400 text-xs mt-1 italic">"{t.review_text}"</p>
         </div>
       ))}
     </div>
