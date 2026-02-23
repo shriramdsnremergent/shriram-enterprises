@@ -550,15 +550,15 @@ async def get_brand_logos():
 # Submit Customer Enquiry (Module 10)
 @api_router.post("/customer-enquiry")
 async def submit_customer_enquiry(data: CustomerEnquiryCreate):
-    enquiry = CustomerEnquiry(
-        name=data.name,
-        phone=data.phone,
-        address=data.address,
-        enquiry_for=data.enquiry_for,
-        description=data.description
-    )
-    doc = enquiry.model_dump()
-    doc['created_at'] = doc['created_at'].isoformat()
+    doc = {
+        "id": str(uuid.uuid4()),
+        "name": data.name,
+        "phone": data.phone,
+        "address": data.address,
+        "enquiry_for": data.enquiry_for,
+        "description": data.description,
+        "created_at": datetime.now(timezone.utc).isoformat()
+    }
     await db.customer_enquiries.insert_one(doc)
     return {"success": True, "message": "Enquiry submitted successfully!"}
 
@@ -572,19 +572,19 @@ async def submit_electrician_registration(data: ElectricianRegistrationCreate):
     if not data.whatsapp.isdigit() or len(data.whatsapp) != 10:
         raise HTTPException(status_code=400, detail="WhatsApp number must be 10 digits")
     
-    registration = ElectricianRegistration(
-        name=data.name,
-        phone=data.phone,
-        whatsapp=data.whatsapp,
-        alternate_phone=data.alternate_phone,
-        photo_base64=data.photo_base64,
-        address=data.address,
-        experience=data.experience,
-        instagram_id=data.instagram_id,
-        facebook_id=data.facebook_id
-    )
-    doc = registration.model_dump()
-    doc['created_at'] = doc['created_at'].isoformat()
+    doc = {
+        "id": str(uuid.uuid4()),
+        "name": data.name,
+        "phone": data.phone,
+        "whatsapp": data.whatsapp,
+        "alternate_phone": data.alternate_phone,
+        "photo_base64": data.photo_base64,
+        "address": data.address,
+        "experience": data.experience,
+        "instagram_id": data.instagram_id,
+        "facebook_id": data.facebook_id,
+        "created_at": datetime.now(timezone.utc).isoformat()
+    }
     await db.electrician_registrations.insert_one(doc)
     return {"success": True, "message": "Registration submitted successfully!"}
 
