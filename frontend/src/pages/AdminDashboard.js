@@ -42,12 +42,12 @@ function AdminDashboard() {
   const menuItems = [
     { path: '/admin/dashboard', icon: <LayoutDashboard className="w-5 h-5" />, label: 'Dashboard' },
     { path: '/admin/content', icon: <FileText className="w-5 h-5" />, label: 'Content' },
-    { path: '/admin/gridboxes', icon: <ImageIcon className="w-5 h-5" />, label: 'Grid Boxes' },
+    { path: '/admin/material-grids', icon: <ImageIcon className="w-5 h-5" />, label: 'Material Grids' },
     { path: '/admin/enquiries', icon: <MessageSquare className="w-5 h-5" />, label: 'Enquiries' },
     { path: '/admin/electricians', icon: <Wrench className="w-5 h-5" />, label: 'Electricians' },
     { path: '/admin/testimonials', icon: <Users className="w-5 h-5" />, label: 'Testimonials' },
     { path: '/admin/blog', icon: <Newspaper className="w-5 h-5" />, label: 'Blog/News' },
-    { path: '/admin/media', icon: <ImageIcon className="w-5 h-5" />, label: 'Brands' },
+    { path: '/admin/brands', icon: <ImageIcon className="w-5 h-5" />, label: 'Brand Logos' },
   ];
 
   return (
