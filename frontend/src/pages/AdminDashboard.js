@@ -2,7 +2,6 @@ import React, { useState, useEffect } from 'react';
 import { Routes, Route, Navigate, useNavigate, NavLink } from 'react-router-dom';
 import { 
   LayoutDashboard, 
-  Settings,
   LogOut,
   Menu,
   X,
@@ -13,10 +12,11 @@ import {
   MessageSquareQuote,
   Building2,
   Phone,
-  LayoutGrid
+  LayoutGrid,
+  MessageSquare,
+  Wrench
 } from 'lucide-react';
 import DashboardHome from '../components/admin/DashboardHome';
-import SettingsManagement from '../components/admin/SettingsManagement';
 import HeaderBarManagement from '../components/admin/HeaderBarManagement';
 import SocialMediaManagement from '../components/admin/SocialMediaManagement';
 import MaterialGridsManagement from '../components/admin/MaterialGridsManagement';
@@ -25,6 +25,8 @@ import TestimonialsManagement from '../components/admin/TestimonialsManagement';
 import BrandLogosManagement from '../components/admin/BrandLogosManagement';
 import ContactUsManagement from '../components/admin/ContactUsManagement';
 import FooterBoxManagement from '../components/admin/FooterBoxManagement';
+import CustomerEnquiriesManagement from '../components/admin/CustomerEnquiriesManagement';
+import ElectricianRegistrationsManagement from '../components/admin/ElectricianRegistrationsManagement';
 
 function AdminDashboard() {
   const [sidebarOpen, setSidebarOpen] = useState(false);
@@ -50,6 +52,8 @@ function AdminDashboard() {
     { path: '/admin/description-boxes', icon: <FileImage className="w-5 h-5" />, label: '5-6-8. Descriptions' },
     { path: '/admin/testimonials', icon: <MessageSquareQuote className="w-5 h-5" />, label: '7. Testimonials' },
     { path: '/admin/brand-logos', icon: <Building2 className="w-5 h-5" />, label: '9. Brand Logos' },
+    { path: '/admin/customer-enquiries', icon: <MessageSquare className="w-5 h-5" />, label: '10. Customer Enquiries' },
+    { path: '/admin/electrician-registrations', icon: <Wrench className="w-5 h-5" />, label: '11. Electrician Reg.' },
     { path: '/admin/contact-us', icon: <Phone className="w-5 h-5" />, label: '12. Contact Us' },
     { path: '/admin/footer-box', icon: <LayoutGrid className="w-5 h-5" />, label: '13. Footer Box' },
   ];
