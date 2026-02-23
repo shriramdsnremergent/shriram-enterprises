@@ -66,13 +66,24 @@ class SiteContent(BaseModel):
     model_config = ConfigDict(extra="ignore")
     id: str = Field(default_factory=lambda: str(uuid.uuid4()))
     logo_base64: Optional[str] = ""
-    description_text: str
+    description_text: str = ""
     description_font_size: int = 16
     description_font_family: str = "Inter"
     text_box_1: Optional[str] = ""
     text_box_2: Optional[str] = ""
     electrician_box_title: str = "For Electricians"
     updated_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+
+
+# Description Box Image Model
+class DescriptionBoxImage(BaseModel):
+    model_config = ConfigDict(extra="ignore")
+    id: str = Field(default_factory=lambda: str(uuid.uuid4()))
+    image_base64: str = ""
+    updated_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+
+class DescriptionBoxImageCreate(BaseModel):
+    image_base64: str
 
 
 # Material Grid Models (for scrolling images)
