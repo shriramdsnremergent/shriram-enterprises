@@ -21,7 +21,7 @@ import ElectricianManagement from '../components/admin/ElectricianManagement';
 import TestimonialManagement from '../components/admin/TestimonialManagement';
 import BlogManagement from '../components/admin/BlogManagement';
 import BrandProductManagement from '../components/admin/BrandProductManagement';
-import GridBoxManagement from '../components/admin/GridBoxManagement';
+import MaterialGridManagement from '../components/admin/MaterialGridManagement';
 
 function AdminDashboard() {
   const [sidebarOpen, setSidebarOpen] = useState(false);
