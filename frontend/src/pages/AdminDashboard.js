@@ -175,14 +175,8 @@ function AdminDashboard() {
         <div className="p-6">
           <Routes>
             <Route path="dashboard" element={<DashboardHome />} />
+            <Route path="header-bar" element={<HeaderBarManagement />} />
             <Route path="settings" element={<SettingsManagement />} />
-            <Route path="description-box" element={<DescriptionBoxManagement />} />
-            <Route path="material-grids" element={<MaterialGridManagement />} />
-            <Route path="enquiries" element={<EnquiryManagement />} />
-            <Route path="electricians" element={<ElectricianManagement />} />
-            <Route path="testimonials" element={<TestimonialManagement />} />
-            <Route path="blog" element={<BlogManagement />} />
-            <Route path="brands" element={<BrandManagement />} />
             <Route path="/" element={<Navigate to="/admin/dashboard" replace />} />
           </Routes>
         </div>
