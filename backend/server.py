@@ -77,6 +77,133 @@ class MaterialGridImageCreate(BaseModel):
     image_base64: str
 
 
+# Description Boxes Model (Module 5, 6, 8)
+class DescriptionBoxes(BaseModel):
+    model_config = ConfigDict(extra="ignore")
+    id: str = Field(default_factory=lambda: str(uuid.uuid4()))
+    description_image: str = ""  # Module 5
+    description_visible: bool = True
+    description1_image: str = ""  # Module 6
+    description1_visible: bool = True
+    description2_image: str = ""  # Module 8
+    description2_visible: bool = True
+    updated_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+
+class DescriptionBoxesUpdate(BaseModel):
+    description_image: str = ""
+    description_visible: bool = True
+    description1_image: str = ""
+    description1_visible: bool = True
+    description2_image: str = ""
+    description2_visible: bool = True
+
+
+# Testimonial Model (Module 7)
+class Testimonial(BaseModel):
+    model_config = ConfigDict(extra="ignore")
+    id: str = Field(default_factory=lambda: str(uuid.uuid4()))
+    image_base64: str = ""
+    name: str = ""
+    text: str = ""
+    order: int = 0
+    updated_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+
+class TestimonialCreate(BaseModel):
+    image_base64: str = ""
+    name: str = ""
+    text: str = ""
+
+
+# Brand Logo Model (Module 9)
+class BrandLogo(BaseModel):
+    model_config = ConfigDict(extra="ignore")
+    id: str = Field(default_factory=lambda: str(uuid.uuid4()))
+    image_base64: str
+    name: str = ""
+    order: int = 0
+    updated_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+
+class BrandLogoCreate(BaseModel):
+    image_base64: str
+    name: str = ""
+
+
+# Customer Enquiry Model (Module 10)
+class CustomerEnquiry(BaseModel):
+    model_config = ConfigDict(extra="ignore")
+    id: str = Field(default_factory=lambda: str(uuid.uuid4()))
+    name: str
+    phone: str
+    address: str = ""
+    enquiry_for: str = ""
+    description: str = ""
+    created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+
+class CustomerEnquiryCreate(BaseModel):
+    name: str
+    phone: str
+    address: str = ""
+    enquiry_for: str = ""
+    description: str = ""
+
+
+# Electrician Registration Model (Module 11)
+class ElectricianRegistration(BaseModel):
+    model_config = ConfigDict(extra="ignore")
+    id: str = Field(default_factory=lambda: str(uuid.uuid4()))
+    name: str
+    phone: str
+    whatsapp: str
+    alternate_phone: str = ""
+    photo_base64: str
+    address: str = ""
+    experience: str = ""
+    instagram_id: str = ""
+    facebook_id: str = ""
+    created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+
+class ElectricianRegistrationCreate(BaseModel):
+    name: str
+    phone: str
+    whatsapp: str
+    alternate_phone: str = ""
+    photo_base64: str
+    address: str = ""
+    experience: str = ""
+    instagram_id: str = ""
+    facebook_id: str = ""
+
+
+# Contact Us Model (Module 12)
+class ContactUs(BaseModel):
+    model_config = ConfigDict(extra="ignore")
+    id: str = Field(default_factory=lambda: str(uuid.uuid4()))
+    phone: str = ""
+    whatsapp: str = ""
+    email: str = ""
+    updated_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+
+class ContactUsUpdate(BaseModel):
+    phone: str = ""
+    whatsapp: str = ""
+    email: str = ""
+
+
+# Footer Box Model (Module 13)
+class FooterBox(BaseModel):
+    model_config = ConfigDict(extra="ignore")
+    id: str = Field(default_factory=lambda: str(uuid.uuid4()))
+    box1_image: str = ""
+    box2_image: str = ""
+    box3_image: str = ""
+    updated_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+
+class FooterBoxUpdate(BaseModel):
+    box1_image: str = ""
+    box2_image: str = ""
+    box3_image: str = ""
+
+
 # Settings Model
 class Settings(BaseModel):
     model_config = ConfigDict(extra="ignore")
