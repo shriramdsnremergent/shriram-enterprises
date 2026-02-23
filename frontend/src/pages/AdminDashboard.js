@@ -42,6 +42,7 @@ function AdminDashboard() {
 
   const menuItems = [
     { path: '/admin/dashboard', icon: <LayoutDashboard className="w-5 h-5" />, label: 'Dashboard' },
+    { path: '/admin/settings', icon: <Settings className="w-5 h-5" />, label: 'Settings' },
     { path: '/admin/content', icon: <FileText className="w-5 h-5" />, label: 'Content' },
     { path: '/admin/material-grids', icon: <ImageIcon className="w-5 h-5" />, label: 'Material Grids' },
     { path: '/admin/enquiries', icon: <MessageSquare className="w-5 h-5" />, label: 'Enquiries' },
