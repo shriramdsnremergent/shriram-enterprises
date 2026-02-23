@@ -12,7 +12,8 @@ import {
   Settings,
   LogOut,
   Menu,
-  X
+  X,
+  Square
 } from 'lucide-react';
 import DashboardHome from '../components/admin/DashboardHome';
 import SettingsManagement from '../components/admin/SettingsManagement';
@@ -23,6 +24,7 @@ import TestimonialManagement from '../components/admin/TestimonialManagement';
 import BlogManagement from '../components/admin/BlogManagement';
 import BrandManagement from '../components/admin/BrandManagement';
 import MaterialGridManagement from '../components/admin/MaterialGridManagement';
+import DescriptionBoxManagement from '../components/admin/DescriptionBoxManagement';
 
 function AdminDashboard() {
   const [sidebarOpen, setSidebarOpen] = useState(false);
