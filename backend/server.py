@@ -12,9 +12,7 @@ import uuid
 from datetime import datetime, timezone, timedelta
 import bcrypt
 import jwt
-import base64
-from PIL import Image
-from io import BytesIO
+import urllib.parse
 
 ROOT_DIR = Path(__file__).parent
 load_dotenv(ROOT_DIR / '.env')
@@ -27,19 +25,24 @@ db = client[os.environ['DB_NAME']]
 # JWT Configuration
 SECRET_KEY = os.environ.get('JWT_SECRET', 'shriram-enterprises-secret-key-2025')
 ALGORITHM = "HS256"
-ACCESS_TOKEN_EXPIRE_MINUTES = 1440  # 24 hours
+ACCESS_TOKEN_EXPIRE_MINUTES = 1440
 
-# Create the main app without a prefix
 app = FastAPI()
-
-# Create a router with the /api prefix
 api_router = APIRouter(prefix="/api")
-
-# Security
 security = HTTPBearer()
 
 
 # ============= MODELS =============
+
+# Settings Model
+class Settings(BaseModel):
+    model_config = ConfigDict(extra="ignore")
+    id: str = Field(default_factory=lambda: str(uuid.uuid4()))
+    whatsapp_number: str = ""
+    notification_email: str = ""
+    google_maps_link: str = ""
+    updated_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+
 
 # Admin User Models
 class AdminUser(BaseModel):
@@ -62,63 +65,37 @@ class TokenResponse(BaseModel):
 class SiteContent(BaseModel):
     model_config = ConfigDict(extra="ignore")
     id: str = Field(default_factory=lambda: str(uuid.uuid4()))
-    # Module 1 - Logo Box
     logo_base64: Optional[str] = ""
-    # Module 2 - Center Module
-    center_module_text: str
-    center_module_size: int = 100  # Percentage: 75, 100, 125
-    # Small text box below Module 2
-    small_text_box: Optional[str] = ""
-    # Bottom Box
-    bottom_box_image: Optional[str] = ""
-    # Contact & Social
-    contact_phone: str
-    contact_email: str
-    contact_address: str
-    youtube_link: Optional[str] = ""
-    instagram_link: Optional[str] = ""
-    facebook_link: Optional[str] = ""
+    description_text: str
+    description_font_size: int = 16
+    description_font_family: str = "Inter"
+    text_box_1: Optional[str] = ""
+    text_box_2: Optional[str] = ""
+    electrician_box_title: str = "For Electricians"
     updated_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
 
 
-# Customer Enquiry Models
-class CustomerEnquiry(BaseModel):
+# Material Grid Models (for scrolling images)
+class MaterialGridItem(BaseModel):
     model_config = ConfigDict(extra="ignore")
     id: str = Field(default_factory=lambda: str(uuid.uuid4()))
-    name: str
-    phone: str
-    email: Optional[str] = ""
-    product_interest: Optional[str] = ""
-    message: Optional[str] = ""
-    status: str = "new"  # new, contacted, closed
-    submitted_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+    grid_number: int  # 1 or 2
+    box_number: int  # 0-5
+    image_slot: int  # 0-2 (3 images per box)
+    image_base64: str
+    border_color: str = "#22d3ee"
+    border_style: str = "solid"
+    border_width: int = 2
+    created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
 
-class EnquiryCreate(BaseModel):
-    name: str
-    phone: str
-    email: Optional[str] = ""
-    product_interest: Optional[str] = ""
-    message: Optional[str] = ""
-
-
-# Electrician Registration Models
-class ElectricianRegistration(BaseModel):
-    model_config = ConfigDict(extra="ignore")
-    id: str = Field(default_factory=lambda: str(uuid.uuid4()))
-    name: str
-    phone_number: str
-    whatsapp_number: str
-    alternate_phone: str
-    photo_base64: str  # Base64 encoded photo
-    age: Optional[int] = None
-    address: Optional[str] = ""
-    email: Optional[str] = ""
-    instagram_id: Optional[str] = ""
-    experience_years: Optional[int] = None
-    status: str = "pending"  # pending, approved, rejected
-    submitted_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
-    reviewed_at: Optional[datetime] = None
-    notes: Optional[str] = ""
+class MaterialGridCreate(BaseModel):
+    grid_number: int
+    box_number: int
+    image_slot: int
+    image_base64: str
+    border_color: str = "#22d3ee"
+    border_style: str = "solid"
+    border_width: int = 2
 
 
 # Testimonial Models
@@ -127,78 +104,116 @@ class Testimonial(BaseModel):
     id: str = Field(default_factory=lambda: str(uuid.uuid4()))
     customer_name: str
     review_text: str
+    image_base64: Optional[str] = ""
     rating: int = 5
+    order: int = 0
     created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
 
 class TestimonialCreate(BaseModel):
     customer_name: str
     review_text: str
+    image_base64: Optional[str] = ""
     rating: int = 5
+    order: int = 0
 
 
-# Blog Post Models
-class BlogPost(BaseModel):
+# Brand Logo Models
+class BrandLogo(BaseModel):
     model_config = ConfigDict(extra="ignore")
     id: str = Field(default_factory=lambda: str(uuid.uuid4()))
-    title: str
-    content: str
-    image_base64: Optional[str] = ""
-    video_url: Optional[str] = ""
-    is_active: bool = True
+    name: str
+    logo_base64: str
+    row: int = 0
+    col: int = 0
     created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+
+class BrandLogoCreate(BaseModel):
+    name: str
+    logo_base64: str
+    row: int = 0
+    col: int = 0
+
+
+# Customer Enquiry Models
+class CustomerEnquiry(BaseModel):
+    model_config = ConfigDict(extra="ignore")
+    id: str = Field(default_factory=lambda: str(uuid.uuid4()))
+    name: str
+    age: Optional[int] = None
+    location: Optional[str] = ""
+    description: Optional[str] = ""
+    status: str = "new"
+    submitted_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+
+class EnquiryCreate(BaseModel):
+    name: str
+    age: Optional[int] = None
+    location: Optional[str] = ""
+    description: Optional[str] = ""
+
+
+# Electrician Registration Models
+class ElectricianRegistration(BaseModel):
+    model_config = ConfigDict(extra="ignore")
+    id: str = Field(default_factory=lambda: str(uuid.uuid4()))
+    name: str
+    phone_number: str
+    photo_base64: str
+    age: Optional[int] = None
+    experience: Optional[str] = ""
+    whatsapp_number: Optional[str] = ""
+    alternate_phone: Optional[str] = ""
+    residence_address: Optional[str] = ""
+    email: Optional[str] = ""
+    instagram_id: Optional[str] = ""
+    facebook_id: Optional[str] = ""
+    status: str = "pending"
+    submitted_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+    reviewed_at: Optional[datetime] = None
+    notes: Optional[str] = ""
+
+
+# Social Media Links
+class SocialMediaLinks(BaseModel):
+    model_config = ConfigDict(extra="ignore")
+    id: str = Field(default_factory=lambda: str(uuid.uuid4()))
+    platform: str  # instagram, facebook, youtube, whatsapp
+    url: str
+    enabled: bool = True
+    order: int = 0
     updated_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
 
-class BlogPostCreate(BaseModel):
-    title: str
-    content: str
-    image_base64: Optional[str] = ""
-    video_url: Optional[str] = ""
-    is_active: bool = True
+class SocialMediaCreate(BaseModel):
+    platform: str
+    url: str
+    enabled: bool = True
+    order: int = 0
 
 
-# Brand Models
-class Brand(BaseModel):
+# END Box Models
+class EndBox(BaseModel):
     model_config = ConfigDict(extra="ignore")
     id: str = Field(default_factory=lambda: str(uuid.uuid4()))
-    name: str
-    logo_base64: str
-    order: int = 0
+    box_number: int  # 1, 2, or 3
+    image_base64: str
+    text_content: str
+    text_size: int = 14
     created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
 
-class BrandCreate(BaseModel):
-    name: str
-    logo_base64: str
-    order: int = 0
+class EndBoxCreate(BaseModel):
+    box_number: int
+    image_base64: str
+    text_content: str
+    text_size: int = 14
 
 
-# Product Showcase Models
-class ProductShowcase(BaseModel):
+# Electrician Content Models
+class ElectricianContent(BaseModel):
     model_config = ConfigDict(extra="ignore")
     id: str = Field(default_factory=lambda: str(uuid.uuid4()))
-    title: str
-    image_base64: str
-    order: int = 0
-    created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
-
-class ProductShowcaseCreate(BaseModel):
-    title: str
-    image_base64: str
-    order: int = 0
-
-
-# Grid Box Models (Left and Right side boxes)
-class GridBox(BaseModel):
-    model_config = ConfigDict(extra="ignore")
-    id: str = Field(default_factory=lambda: str(uuid.uuid4()))
-    image_base64: str
-    position: str  # "left" or "right"
-    order: int = 0  # 0-4 for 5 boxes
-    created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
-
-class GridBoxCreate(BaseModel):
-    image_base64: str
-    position: str
-    order: int = 0
+    latest_news: str = ""
+    meeting_updates: str = ""
+    updated_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
 
 
 # ============= HELPER FUNCTIONS =============
@@ -213,8 +228,7 @@ def create_access_token(data: dict):
     to_encode = data.copy()
     expire = datetime.now(timezone.utc) + timedelta(minutes=ACCESS_TOKEN_EXPIRE_MINUTES)
     to_encode.update({"exp": expire})
-    encoded_jwt = jwt.encode(to_encode, SECRET_KEY, algorithm=ALGORITHM)
-    return encoded_jwt
+    return jwt.encode(to_encode, SECRET_KEY, algorithm=ALGORITHM)
 
 async def get_current_admin(credentials: HTTPAuthorizationCredentials = Depends(security)):
     try:
@@ -229,53 +243,81 @@ async def get_current_admin(credentials: HTTPAuthorizationCredentials = Depends(
     except jwt.JWTError:
         raise HTTPException(status_code=401, detail="Could not validate credentials")
 
+def create_whatsapp_link(phone: str, message: str) -> str:
+    """Create WhatsApp Web link with pre-filled message"""
+    clean_phone = phone.replace("+", "").replace(" ", "").replace("-", "")
+    encoded_message = urllib.parse.quote(message)
+    return f"https://wa.me/{clean_phone}?text={encoded_message}"
+
 
 # ============= INITIALIZE DEFAULT DATA =============
 
 async def initialize_default_data():
-    # Create default admin user if not exists
+    # Create default admin
     admin = await db.admin_users.find_one({"username": "admin"})
     if not admin:
-        default_admin = AdminUser(
-            username="admin",
-            password_hash=hash_password("admin123")
-        )
+        default_admin = AdminUser(username="admin", password_hash=hash_password("admin123"))
         doc = default_admin.model_dump()
         doc['created_at'] = doc['created_at'].isoformat()
         await db.admin_users.insert_one(doc)
         print("Default admin user created: admin/admin123")
     
-    # Create default content if not exists
+    # Create default settings
+    settings = await db.settings.find_one({})
+    if not settings:
+        default_settings = Settings(whatsapp_number="+919876543210", notification_email="info@shriramenterprises.com")
+        doc = default_settings.model_dump()
+        doc['updated_at'] = doc['updated_at'].isoformat()
+        await db.settings.insert_one(doc)
+        print("Default settings created")
+    
+    # Create default content
     content = await db.site_content.find_one({})
     if not content:
         default_content = SiteContent(
-            logo_base64="",
-            center_module_text="At Shri Ram Enterprises, we bring the warmth of a neighbourhood store with the trust of a 40-year legacy. From switches and wires to lighting and home essentials, every product is carefully selected to ensure quality and long-lasting performance. Whether you're setting up a new home, upgrading your space, or seeking expert guidance, our team is always here with honest support. Step in once and experience the service, variety, and reliability our customers love — that's why we're known as The Electrical Super Market.",
-            center_module_size=100,
-            small_text_box="",
-            bottom_box_image="",
-            contact_phone="+91 9876543210",
-            contact_email="info@shriramenterprises.com",
-            contact_address="123 Main Street, Mumbai, Maharashtra 400001",
-            youtube_link="https://youtube.com",
-            instagram_link="https://instagram.com",
-            facebook_link="https://facebook.com"
+            description_text="At Shri Ram Enterprises, we bring the warmth of a neighbourhood store with the trust of a 40-year legacy. From switches and wires to lighting and home essentials, every product is carefully selected to ensure quality and long-lasting performance.",
+            text_box_1="",
+            text_box_2="Shop from India's most trusted electrical brands at unbeatable prices",
+            electrician_box_title="For Electricians"
         )
         doc = default_content.model_dump()
         doc['updated_at'] = doc['updated_at'].isoformat()
         await db.site_content.insert_one(doc)
         print("Default content created")
+    
+    # Create default electrician content
+    elec_content = await db.electrician_content.find_one({})
+    if not elec_content:
+        default_elec = ElectricianContent(
+            latest_news="Check back for latest updates and news",
+            meeting_updates="No meetings scheduled currently"
+        )
+        doc = default_elec.model_dump()
+        doc['updated_at'] = doc['updated_at'].isoformat()
+        await db.electrician_content.insert_one(doc)
+        print("Default electrician content created")
 
 
 # ============= PUBLIC ROUTES =============
 
 @api_router.get("/")
 async def root():
-    return {"message": "ShriRam Enterprises API"}
+    return {"message": "ShriRam Enterprises API v2"}
+
+
+# Get Settings
+@api_router.get("/settings")
+async def get_settings():
+    settings = await db.settings.find_one({}, {"_id": 0})
+    if not settings:
+        raise HTTPException(status_code=404, detail="Settings not found")
+    if isinstance(settings.get('updated_at'), str):
+        settings['updated_at'] = datetime.fromisoformat(settings['updated_at'])
+    return settings
 
 
 # Get Site Content
-@api_router.get("/content", response_model=SiteContent)
+@api_router.get("/content")
 async def get_content():
     content = await db.site_content.find_one({}, {"_id": 0})
     if not content:
@@ -285,14 +327,89 @@ async def get_content():
     return content
 
 
-# Customer Enquiry
-@api_router.post("/enquiries", response_model=CustomerEnquiry)
+# Get Material Grid Items
+@api_router.get("/material-grid/{grid_number}")
+async def get_material_grid(grid_number: int):
+    items = await db.material_grid.find({"grid_number": grid_number}, {"_id": 0}).to_list(100)
+    for item in items:
+        if isinstance(item.get('created_at'), str):
+            item['created_at'] = datetime.fromisoformat(item['created_at'])
+    return items
+
+
+# Get Testimonials
+@api_router.get("/testimonials")
+async def get_testimonials():
+    testimonials = await db.testimonials.find({}, {"_id": 0}).sort("order", 1).to_list(100)
+    for t in testimonials:
+        if isinstance(t.get('created_at'), str):
+            t['created_at'] = datetime.fromisoformat(t['created_at'])
+    return testimonials
+
+
+# Get Brand Logos
+@api_router.get("/brands")
+async def get_brands():
+    brands = await db.brands.find({}, {"_id": 0}).sort([("row", 1), ("col", 1)]).to_list(100)
+    for b in brands:
+        if isinstance(b.get('created_at'), str):
+            b['created_at'] = datetime.fromisoformat(b['created_at'])
+    return brands
+
+
+# Get Social Media Links
+@api_router.get("/social-media")
+async def get_social_media():
+    links = await db.social_media.find({"enabled": True}, {"_id": 0}).sort("order", 1).to_list(10)
+    for link in links:
+        if isinstance(link.get('updated_at'), str):
+            link['updated_at'] = datetime.fromisoformat(link['updated_at'])
+    return links
+
+
+# Get END Boxes
+@api_router.get("/end-boxes")
+async def get_end_boxes():
+    boxes = await db.end_boxes.find({}, {"_id": 0}).sort("box_number", 1).to_list(3)
+    for box in boxes:
+        if isinstance(box.get('created_at'), str):
+            box['created_at'] = datetime.fromisoformat(box['created_at'])
+    return boxes
+
+
+# Get Electrician Content
+@api_router.get("/electrician-content")
+async def get_electrician_content():
+    content = await db.electrician_content.find_one({}, {"_id": 0})
+    if not content:
+        return {"latest_news": "", "meeting_updates": ""}
+    if isinstance(content.get('updated_at'), str):
+        content['updated_at'] = datetime.fromisoformat(content['updated_at'])
+    return content
+
+
+# Customer Enquiry Submission
+@api_router.post("/enquiries")
 async def create_enquiry(enquiry: EnquiryCreate):
+    settings = await db.settings.find_one({})
+    
     enquiry_obj = CustomerEnquiry(**enquiry.model_dump())
     doc = enquiry_obj.model_dump()
     doc['submitted_at'] = doc['submitted_at'].isoformat()
     await db.enquiries.insert_one(doc)
-    return enquiry_obj
+    
+    # Create WhatsApp message
+    whatsapp_message = f"*New Customer Enquiry*\n\nName: {enquiry.name}\nAge: {enquiry.age or 'N/A'}\nLocation: {enquiry.location or 'N/A'}\nDescription: {enquiry.description or 'N/A'}"
+    
+    whatsapp_link = ""
+    if settings and settings.get('whatsapp_number'):
+        whatsapp_link = create_whatsapp_link(settings['whatsapp_number'], whatsapp_message)
+    
+    return {
+        "success": True,
+        "message": "Thank you! Your enquiry has been submitted successfully. We will contact you soon.",
+        "whatsapp_link": whatsapp_link
+    }
 
 
 # Electrician Registration
@@ -300,194 +417,118 @@ async def create_enquiry(enquiry: EnquiryCreate):
 async def register_electrician(
     name: str = Form(...),
     phone_number: str = Form(...),
-    whatsapp_number: str = Form(...),
-    alternate_phone: str = Form(...),
     photo_base64: str = Form(...),
     age: Optional[int] = Form(None),
-    address: Optional[str] = Form(""),
+    experience: Optional[str] = Form(""),
+    whatsapp_number: Optional[str] = Form(""),
+    alternate_phone: Optional[str] = Form(""),
+    residence_address: Optional[str] = Form(""),
     email: Optional[str] = Form(""),
     instagram_id: Optional[str] = Form(""),
-    experience_years: Optional[int] = Form(None)
+    facebook_id: Optional[str] = Form("")
 ):
+    # Validate phone number (10 digits)
+    if len(phone_number.replace("+", "").replace(" ", "").replace("-", "")) != 10:
+        raise HTTPException(status_code=400, detail="Phone number must be 10 digits")
+    
+    settings = await db.settings.find_one({})
+    
     electrician = ElectricianRegistration(
         name=name,
         phone_number=phone_number,
-        whatsapp_number=whatsapp_number,
-        alternate_phone=alternate_phone,
         photo_base64=photo_base64,
         age=age,
-        address=address,
+        experience=experience,
+        whatsapp_number=whatsapp_number,
+        alternate_phone=alternate_phone,
+        residence_address=residence_address,
         email=email,
         instagram_id=instagram_id,
-        experience_years=experience_years
+        facebook_id=facebook_id
     )
     doc = electrician.model_dump()
     doc['submitted_at'] = doc['submitted_at'].isoformat()
     await db.electricians.insert_one(doc)
-    return {"success": True, "message": "Data Submitted Successfully! Your registration is under review. We will contact you soon."}
-
-
-# Get Testimonials
-@api_router.get("/testimonials", response_model=List[Testimonial])
-async def get_testimonials():
-    testimonials = await db.testimonials.find({}, {"_id": 0}).to_list(100)
-    for t in testimonials:
-        if isinstance(t.get('created_at'), str):
-            t['created_at'] = datetime.fromisoformat(t['created_at'])
-    return testimonials
-
-
-# Get Blog Posts
-@api_router.get("/blog", response_model=List[BlogPost])
-async def get_blog_posts():
-    posts = await db.blog_posts.find({"is_active": True}, {"_id": 0}).sort("created_at", -1).to_list(100)
-    for post in posts:
-        if isinstance(post.get('created_at'), str):
-            post['created_at'] = datetime.fromisoformat(post['created_at'])
-        if isinstance(post.get('updated_at'), str):
-            post['updated_at'] = datetime.fromisoformat(post['updated_at'])
-    return posts
-
-
-# Get Brands
-@api_router.get("/brands", response_model=List[Brand])
-async def get_brands():
-    brands = await db.brands.find({}, {"_id": 0}).sort("order", 1).to_list(100)
-    for brand in brands:
-        if isinstance(brand.get('created_at'), str):
-            brand['created_at'] = datetime.fromisoformat(brand['created_at'])
-    return brands
-
-
-# Get Product Showcase
-@api_router.get("/products", response_model=List[ProductShowcase])
-async def get_products():
-    products = await db.products.find({}, {"_id": 0}).sort("order", 1).to_list(100)
-    for product in products:
-        if isinstance(product.get('created_at'), str):
-            product['created_at'] = datetime.fromisoformat(product['created_at'])
-    return products
-
-
-# Get Grid Boxes
-@api_router.get("/gridboxes", response_model=List[GridBox])
-async def get_grid_boxes():
-    boxes = await db.grid_boxes.find({}, {"_id": 0}).sort("order", 1).to_list(100)
-    for box in boxes:
-        if isinstance(box.get('created_at'), str):
-            box['created_at'] = datetime.fromisoformat(box['created_at'])
-    return boxes
+    
+    # Create WhatsApp message
+    whatsapp_message = f"*New Electrician Registration*\n\nName: {name}\nPhone: {phone_number}\nExperience: {experience or 'N/A'}\nLocation: {residence_address or 'N/A'}"
+    
+    whatsapp_link = ""
+    if settings and settings.get('whatsapp_number'):
+        whatsapp_link = create_whatsapp_link(settings['whatsapp_number'], whatsapp_message)
+    
+    return {
+        "success": True,
+        "message": "Data Submitted Successfully! Your registration is under review. We will contact you soon.",
+        "whatsapp_link": whatsapp_link
+    }
 
 
 # ============= ADMIN ROUTES =============
 
 # Admin Login
-@api_router.post("/admin/login", response_model=TokenResponse)
+@api_router.post("/admin/login")
 async def admin_login(credentials: AdminLogin):
     admin = await db.admin_users.find_one({"username": credentials.username})
     if not admin or not verify_password(credentials.password, admin['password_hash']):
         raise HTTPException(status_code=401, detail="Invalid username or password")
-    
     access_token = create_access_token(data={"sub": credentials.username})
     return TokenResponse(access_token=access_token)
 
 
-# Update Content (Admin)
-@api_router.put("/admin/content", response_model=SiteContent)
+# Update Settings
+@api_router.put("/admin/settings")
+async def update_settings(settings: Settings, admin: str = Depends(get_current_admin)):
+    settings.updated_at = datetime.now(timezone.utc)
+    doc = settings.model_dump()
+    doc['updated_at'] = doc['updated_at'].isoformat()
+    await db.settings.update_one({}, {"$set": doc}, upsert=True)
+    return {"success": True}
+
+
+# Update Content
+@api_router.put("/admin/content")
 async def update_content(content: SiteContent, admin: str = Depends(get_current_admin)):
     content.updated_at = datetime.now(timezone.utc)
     doc = content.model_dump()
     doc['updated_at'] = doc['updated_at'].isoformat()
     await db.site_content.update_one({}, {"$set": doc}, upsert=True)
-    return content
-
-
-# Get All Enquiries (Admin)
-@api_router.get("/admin/enquiries", response_model=List[CustomerEnquiry])
-async def get_all_enquiries(admin: str = Depends(get_current_admin)):
-    enquiries = await db.enquiries.find({}, {"_id": 0}).sort("submitted_at", -1).to_list(1000)
-    for enq in enquiries:
-        if isinstance(enq.get('submitted_at'), str):
-            enq['submitted_at'] = datetime.fromisoformat(enq['submitted_at'])
-    return enquiries
-
-
-# Update Enquiry Status (Admin)
-@api_router.put("/admin/enquiries/{enquiry_id}")
-async def update_enquiry_status(enquiry_id: str, status: str, admin: str = Depends(get_current_admin)):
-    result = await db.enquiries.update_one({"id": enquiry_id}, {"$set": {"status": status}})
-    if result.matched_count == 0:
-        raise HTTPException(status_code=404, detail="Enquiry not found")
     return {"success": True}
 
 
-# Get Pending Electricians (Admin)
-@api_router.get("/admin/electricians/pending", response_model=List[ElectricianRegistration])
-async def get_pending_electricians(admin: str = Depends(get_current_admin)):
-    electricians = await db.electricians.find({"status": "pending"}, {"_id": 0}).sort("submitted_at", -1).to_list(1000)
-    for elec in electricians:
-        if isinstance(elec.get('submitted_at'), str):
-            elec['submitted_at'] = datetime.fromisoformat(elec['submitted_at'])
-        if elec.get('reviewed_at') and isinstance(elec['reviewed_at'], str):
-            elec['reviewed_at'] = datetime.fromisoformat(elec['reviewed_at'])
-    return electricians
+# Material Grid CRUD
+@api_router.post("/admin/material-grid")
+async def create_material_grid_item(item: MaterialGridCreate, admin: str = Depends(get_current_admin)):
+    item_obj = MaterialGridItem(**item.model_dump())
+    doc = item_obj.model_dump()
+    doc['created_at'] = doc['created_at'].isoformat()
+    await db.material_grid.insert_one(doc)
+    return {"success": True}
 
-
-# Get Approved Electricians (Admin)
-@api_router.get("/admin/electricians/approved", response_model=List[ElectricianRegistration])
-async def get_approved_electricians(admin: str = Depends(get_current_admin)):
-    electricians = await db.electricians.find({"status": "approved"}, {"_id": 0}).sort("reviewed_at", -1).to_list(1000)
-    for elec in electricians:
-        if isinstance(elec.get('submitted_at'), str):
-            elec['submitted_at'] = datetime.fromisoformat(elec['submitted_at'])
-        if elec.get('reviewed_at') and isinstance(elec['reviewed_at'], str):
-            elec['reviewed_at'] = datetime.fromisoformat(elec['reviewed_at'])
-    return electricians
-
-
-# Approve/Reject Electrician (Admin)
-@api_router.put("/admin/electricians/{electrician_id}/status")
-async def update_electrician_status(
-    electrician_id: str, 
-    status: str, 
-    notes: Optional[str] = "",
-    admin: str = Depends(get_current_admin)
-):
-    if status not in ["approved", "rejected"]:
-        raise HTTPException(status_code=400, detail="Invalid status")
-    
-    result = await db.electricians.update_one(
-        {"id": electrician_id}, 
-        {"$set": {
-            "status": status, 
-            "reviewed_at": datetime.now(timezone.utc).isoformat(),
-            "notes": notes
-        }}
-    )
-    if result.matched_count == 0:
-        raise HTTPException(status_code=404, detail="Electrician not found")
+@api_router.delete("/admin/material-grid/{item_id}")
+async def delete_material_grid_item(item_id: str, admin: str = Depends(get_current_admin)):
+    result = await db.material_grid.delete_one({"id": item_id})
+    if result.deleted_count == 0:
+        raise HTTPException(status_code=404, detail="Item not found")
     return {"success": True}
 
 
-# Testimonials CRUD (Admin)
-@api_router.post("/admin/testimonials", response_model=Testimonial)
+# Testimonials CRUD
+@api_router.post("/admin/testimonials")
 async def create_testimonial(testimonial: TestimonialCreate, admin: str = Depends(get_current_admin)):
     testimonial_obj = Testimonial(**testimonial.model_dump())
     doc = testimonial_obj.model_dump()
     doc['created_at'] = doc['created_at'].isoformat()
     await db.testimonials.insert_one(doc)
-    return testimonial_obj
+    return {"success": True}
 
-@api_router.put("/admin/testimonials/{testimonial_id}", response_model=Testimonial)
+@api_router.put("/admin/testimonials/{testimonial_id}")
 async def update_testimonial(testimonial_id: str, testimonial: TestimonialCreate, admin: str = Depends(get_current_admin)):
     doc = testimonial.model_dump()
     result = await db.testimonials.update_one({"id": testimonial_id}, {"$set": doc})
     if result.matched_count == 0:
         raise HTTPException(status_code=404, detail="Testimonial not found")
-    updated = await db.testimonials.find_one({"id": testimonial_id}, {"_id": 0})
-    if isinstance(updated.get('created_at'), str):
-        updated['created_at'] = datetime.fromisoformat(updated['created_at'])
-    return updated
+    return {"success": True}
 
 @api_router.delete("/admin/testimonials/{testimonial_id}")
 async def delete_testimonial(testimonial_id: str, admin: str = Depends(get_current_admin)):
@@ -497,56 +538,14 @@ async def delete_testimonial(testimonial_id: str, admin: str = Depends(get_curre
     return {"success": True}
 
 
-# Blog Posts CRUD (Admin)
-@api_router.post("/admin/blog", response_model=BlogPost)
-async def create_blog_post(post: BlogPostCreate, admin: str = Depends(get_current_admin)):
-    blog_obj = BlogPost(**post.model_dump())
-    doc = blog_obj.model_dump()
-    doc['created_at'] = doc['created_at'].isoformat()
-    doc['updated_at'] = doc['updated_at'].isoformat()
-    await db.blog_posts.insert_one(doc)
-    return blog_obj
-
-@api_router.get("/admin/blog", response_model=List[BlogPost])
-async def get_all_blog_posts(admin: str = Depends(get_current_admin)):
-    posts = await db.blog_posts.find({}, {"_id": 0}).sort("created_at", -1).to_list(100)
-    for post in posts:
-        if isinstance(post.get('created_at'), str):
-            post['created_at'] = datetime.fromisoformat(post['created_at'])
-        if isinstance(post.get('updated_at'), str):
-            post['updated_at'] = datetime.fromisoformat(post['updated_at'])
-    return posts
-
-@api_router.put("/admin/blog/{post_id}", response_model=BlogPost)
-async def update_blog_post(post_id: str, post: BlogPostCreate, admin: str = Depends(get_current_admin)):
-    doc = post.model_dump()
-    doc['updated_at'] = datetime.now(timezone.utc).isoformat()
-    result = await db.blog_posts.update_one({"id": post_id}, {"$set": doc})
-    if result.matched_count == 0:
-        raise HTTPException(status_code=404, detail="Blog post not found")
-    updated = await db.blog_posts.find_one({"id": post_id}, {"_id": 0})
-    if isinstance(updated.get('created_at'), str):
-        updated['created_at'] = datetime.fromisoformat(updated['created_at'])
-    if isinstance(updated.get('updated_at'), str):
-        updated['updated_at'] = datetime.fromisoformat(updated['updated_at'])
-    return updated
-
-@api_router.delete("/admin/blog/{post_id}")
-async def delete_blog_post(post_id: str, admin: str = Depends(get_current_admin)):
-    result = await db.blog_posts.delete_one({"id": post_id})
-    if result.deleted_count == 0:
-        raise HTTPException(status_code=404, detail="Blog post not found")
-    return {"success": True}
-
-
-# Brands CRUD (Admin)
-@api_router.post("/admin/brands", response_model=Brand)
-async def create_brand(brand: BrandCreate, admin: str = Depends(get_current_admin)):
-    brand_obj = Brand(**brand.model_dump())
+# Brands CRUD
+@api_router.post("/admin/brands")
+async def create_brand(brand: BrandLogoCreate, admin: str = Depends(get_current_admin)):
+    brand_obj = BrandLogo(**brand.model_dump())
     doc = brand_obj.model_dump()
     doc['created_at'] = doc['created_at'].isoformat()
     await db.brands.insert_one(doc)
-    return brand_obj
+    return {"success": True}
 
 @api_router.delete("/admin/brands/{brand_id}")
 async def delete_brand(brand_id: str, admin: str = Depends(get_current_admin)):
@@ -556,41 +555,136 @@ async def delete_brand(brand_id: str, admin: str = Depends(get_current_admin)):
     return {"success": True}
 
 
-# Products CRUD (Admin)
-@api_router.post("/admin/products", response_model=ProductShowcase)
-async def create_product(product: ProductShowcaseCreate, admin: str = Depends(get_current_admin)):
-    product_obj = ProductShowcase(**product.model_dump())
-    doc = product_obj.model_dump()
-    doc['created_at'] = doc['created_at'].isoformat()
-    await db.products.insert_one(doc)
-    return product_obj
+# Social Media CRUD
+@api_router.get("/admin/social-media")
+async def get_all_social_media(admin: str = Depends(get_current_admin)):
+    links = await db.social_media.find({}, {"_id": 0}).sort("order", 1).to_list(10)
+    for link in links:
+        if isinstance(link.get('updated_at'), str):
+            link['updated_at'] = datetime.fromisoformat(link['updated_at'])
+    return links
 
-@api_router.delete("/admin/products/{product_id}")
-async def delete_product(product_id: str, admin: str = Depends(get_current_admin)):
-    result = await db.products.delete_one({"id": product_id})
+@api_router.post("/admin/social-media")
+async def create_social_media(link: SocialMediaCreate, admin: str = Depends(get_current_admin)):
+    link_obj = SocialMediaLinks(**link.model_dump())
+    doc = link_obj.model_dump()
+    doc['updated_at'] = doc['updated_at'].isoformat()
+    await db.social_media.insert_one(doc)
+    return {"success": True}
+
+@api_router.put("/admin/social-media/{link_id}")
+async def update_social_media(link_id: str, link: SocialMediaCreate, admin: str = Depends(get_current_admin)):
+    doc = link.model_dump()
+    doc['updated_at'] = datetime.now(timezone.utc).isoformat()
+    result = await db.social_media.update_one({"id": link_id}, {"$set": doc})
+    if result.matched_count == 0:
+        raise HTTPException(status_code=404, detail="Social media link not found")
+    return {"success": True}
+
+@api_router.delete("/admin/social-media/{link_id}")
+async def delete_social_media(link_id: str, admin: str = Depends(get_current_admin)):
+    result = await db.social_media.delete_one({"id": link_id})
     if result.deleted_count == 0:
-        raise HTTPException(status_code=404, detail="Product not found")
+        raise HTTPException(status_code=404, detail="Social media link not found")
     return {"success": True}
 
 
-# Grid Boxes CRUD (Admin)
-@api_router.post("/admin/gridboxes", response_model=GridBox)
-async def create_grid_box(box: GridBoxCreate, admin: str = Depends(get_current_admin)):
-    box_obj = GridBox(**box.model_dump())
+# END Boxes CRUD
+@api_router.post("/admin/end-boxes")
+async def create_end_box(box: EndBoxCreate, admin: str = Depends(get_current_admin)):
+    box_obj = EndBox(**box.model_dump())
     doc = box_obj.model_dump()
     doc['created_at'] = doc['created_at'].isoformat()
-    await db.grid_boxes.insert_one(doc)
-    return box_obj
+    await db.end_boxes.insert_one(doc)
+    return {"success": True}
 
-@api_router.delete("/admin/gridboxes/{box_id}")
-async def delete_grid_box(box_id: str, admin: str = Depends(get_current_admin)):
-    result = await db.grid_boxes.delete_one({"id": box_id})
+@api_router.put("/admin/end-boxes/{box_id}")
+async def update_end_box(box_id: str, box: EndBoxCreate, admin: str = Depends(get_current_admin)):
+    doc = box.model_dump()
+    result = await db.end_boxes.update_one({"id": box_id}, {"$set": doc})
+    if result.matched_count == 0:
+        raise HTTPException(status_code=404, detail="END box not found")
+    return {"success": True}
+
+@api_router.delete("/admin/end-boxes/{box_id}")
+async def delete_end_box(box_id: str, admin: str = Depends(get_current_admin)):
+    result = await db.end_boxes.delete_one({"id": box_id})
     if result.deleted_count == 0:
-        raise HTTPException(status_code=404, detail="Grid box not found")
+        raise HTTPException(status_code=404, detail="END box not found")
     return {"success": True}
 
 
-# Dashboard Stats (Admin)
+# Update Electrician Content
+@api_router.put("/admin/electrician-content")
+async def update_electrician_content(content: ElectricianContent, admin: str = Depends(get_current_admin)):
+    content.updated_at = datetime.now(timezone.utc)
+    doc = content.model_dump()
+    doc['updated_at'] = doc['updated_at'].isoformat()
+    await db.electrician_content.update_one({}, {"$set": doc}, upsert=True)
+    return {"success": True}
+
+
+# Get All Enquiries
+@api_router.get("/admin/enquiries")
+async def get_all_enquiries(admin: str = Depends(get_current_admin)):
+    enquiries = await db.enquiries.find({}, {"_id": 0}).sort("submitted_at", -1).to_list(1000)
+    for enq in enquiries:
+        if isinstance(enq.get('submitted_at'), str):
+            enq['submitted_at'] = datetime.fromisoformat(enq['submitted_at'])
+    return enquiries
+
+@api_router.put("/admin/enquiries/{enquiry_id}")
+async def update_enquiry_status(enquiry_id: str, status: str, admin: str = Depends(get_current_admin)):
+    result = await db.enquiries.update_one({"id": enquiry_id}, {"$set": {"status": status}})
+    if result.matched_count == 0:
+        raise HTTPException(status_code=404, detail="Enquiry not found")
+    return {"success": True}
+
+
+# Get Pending Electricians
+@api_router.get("/admin/electricians/pending")
+async def get_pending_electricians(admin: str = Depends(get_current_admin)):
+    electricians = await db.electricians.find({"status": "pending"}, {"_id": 0}).sort("submitted_at", -1).to_list(1000)
+    for elec in electricians:
+        if isinstance(elec.get('submitted_at'), str):
+            elec['submitted_at'] = datetime.fromisoformat(elec['submitted_at'])
+    return electricians
+
+# Get Approved Electricians
+@api_router.get("/admin/electricians/approved")
+async def get_approved_electricians(admin: str = Depends(get_current_admin)):
+    electricians = await db.electricians.find({"status": "approved"}, {"_id": 0}).sort("reviewed_at", -1).to_list(1000)
+    for elec in electricians:
+        if isinstance(elec.get('submitted_at'), str):
+            elec['submitted_at'] = datetime.fromisoformat(elec['submitted_at'])
+        if elec.get('reviewed_at') and isinstance(elec['reviewed_at'], str):
+            elec['reviewed_at'] = datetime.fromisoformat(elec['reviewed_at'])
+    return electricians
+
+# Approve/Reject Electrician
+@api_router.put("/admin/electricians/{electrician_id}/status")
+async def update_electrician_status(
+    electrician_id: str,
+    status: str,
+    notes: Optional[str] = "",
+    admin: str = Depends(get_current_admin)
+):
+    if status not in ["approved", "rejected"]:
+        raise HTTPException(status_code=400, detail="Invalid status")
+    result = await db.electricians.update_one(
+        {"id": electrician_id},
+        {"$set": {
+            "status": status,
+            "reviewed_at": datetime.now(timezone.utc).isoformat(),
+            "notes": notes
+        }}
+    )
+    if result.matched_count == 0:
+        raise HTTPException(status_code=404, detail="Electrician not found")
+    return {"success": True}
+
+
+# Dashboard Stats
 @api_router.get("/admin/stats")
 async def get_dashboard_stats(admin: str = Depends(get_current_admin)):
     total_enquiries = await db.enquiries.count_documents({})
@@ -606,7 +700,7 @@ async def get_dashboard_stats(admin: str = Depends(get_current_admin)):
     }
 
 
-# Include the router in the main app
+# Include router
 app.include_router(api_router)
 
 app.add_middleware(
@@ -617,11 +711,7 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
-# Configure logging
-logging.basicConfig(
-    level=logging.INFO,
-    format='%(asctime)s - %(name)s - %(levelname)s - %(message)s'
-)
+logging.basicConfig(level=logging.INFO, format='%(asctime)s - %(name)s - %(levelname)s - %(message)s')
 logger = logging.getLogger(__name__)
 
 
