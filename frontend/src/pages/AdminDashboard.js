@@ -52,7 +52,6 @@ function AdminDashboard() {
     { path: '/admin/brand-logos', icon: <Building2 className="w-5 h-5" />, label: '9. Brand Logos' },
     { path: '/admin/contact-us', icon: <Phone className="w-5 h-5" />, label: '12. Contact Us' },
     { path: '/admin/footer-box', icon: <LayoutGrid className="w-5 h-5" />, label: '13. Footer Box' },
-    { path: '/admin/settings', icon: <Settings className="w-5 h-5" />, label: 'Settings' },
   ];
 
   return (
