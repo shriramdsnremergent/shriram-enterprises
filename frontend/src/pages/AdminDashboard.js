@@ -8,12 +8,14 @@ import {
   Menu,
   X,
   PanelTop,
-  Share2
+  Share2,
+  Grid3X3
 } from 'lucide-react';
 import DashboardHome from '../components/admin/DashboardHome';
 import SettingsManagement from '../components/admin/SettingsManagement';
 import HeaderBarManagement from '../components/admin/HeaderBarManagement';
 import SocialMediaManagement from '../components/admin/SocialMediaManagement';
+import MaterialGridsManagement from '../components/admin/MaterialGridsManagement';
 
 function AdminDashboard() {
   const [sidebarOpen, setSidebarOpen] = useState(false);
@@ -35,6 +37,7 @@ function AdminDashboard() {
     { path: '/admin/dashboard', icon: <LayoutDashboard className="w-5 h-5" />, label: 'Dashboard' },
     { path: '/admin/header-bar', icon: <PanelTop className="w-5 h-5" />, label: '1. Header Bar' },
     { path: '/admin/social-media', icon: <Share2 className="w-5 h-5" />, label: '2. Social Media' },
+    { path: '/admin/material-grids', icon: <Grid3X3 className="w-5 h-5" />, label: '3-4. Material Grids' },
     { path: '/admin/settings', icon: <Settings className="w-5 h-5" />, label: 'Settings' },
   ];
 
