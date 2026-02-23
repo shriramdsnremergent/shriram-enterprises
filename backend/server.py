@@ -509,8 +509,8 @@ async def get_description_boxes():
     boxes = await db.description_boxes.find_one({}, {"_id": 0})
     if not boxes:
         return {
-            "description_image": "", "description_visible": True,
-            "description1_image": "", "description1_visible": True,
+            "description_text": "", "description_visible": True,
+            "description1_text": "", "description1_visible": True,
             "description2_image": "", "description2_visible": True
         }
     return boxes
