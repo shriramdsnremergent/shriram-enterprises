@@ -158,11 +158,11 @@ function HomePageFixed() {
 
       <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
         
-        {/* Material Grids with Description Box in Center */}
+        {/* Material Grid 1 and Description Box */}
         <div className="grid lg:grid-cols-12 gap-6 mb-12">
           {/* Material Grid 1 - Left */}
-          <div className="lg:col-span-2">
-            <div className="grid grid-cols-2 lg:grid-cols-1 gap-4">
+          <div className="lg:col-span-3">
+            <div className="grid grid-cols-2 lg:grid-cols-2 gap-4">
               {[0, 1, 2, 3, 4, 5].map(boxNum => (
                 <MaterialGridBox key={boxNum} boxImages={grid1[boxNum]} />
               ))}
@@ -170,7 +170,7 @@ function HomePageFixed() {
           </div>
           
           {/* Description Box - Center (Image Module) */}
-          <div className="lg:col-span-8 flex items-center justify-center">
+          <div className="lg:col-span-9 flex items-center justify-center">
             {descriptionBoxImage ? (
               <div className="bg-blue-800/40 backdrop-blur-sm border-2 border-cyan-400/40 rounded-2xl p-4 h-full flex items-center justify-center w-full">
                 <img 
@@ -185,23 +185,7 @@ function HomePageFixed() {
               </div>
             )}
           </div>
-          
-          {/* Material Grid 2 - Right */}
-          <div className="lg:col-span-2">
-            <div className="grid grid-cols-2 lg:grid-cols-1 gap-4">
-              {[0, 1, 2, 3, 4, 5].map(boxNum => (
-                <MaterialGridBox key={boxNum} boxImages={grid2[boxNum]} />
-              ))}
-            </div>
-          </div>
         </div>
-
-        {/* Text Box 1 */}
-        {content?.text_box_1 && content.text_box_1.trim() !== '' && (
-          <div className="mb-8">
-            <p className="text-gray-300 text-left text-lg">{content.text_box_1}</p>
-          </div>
-        )}
 
         {/* Testimonials (No Heading) */}
         {testimonials.length > 0 && (
@@ -221,13 +205,6 @@ function HomePageFixed() {
               ))}
             </div>
           </section>
-        )}
-
-        {/* Text Box 2 */}
-        {content?.text_box_2 && content.text_box_2.trim() !== '' && (
-          <div className="mb-8 text-center">
-            <p className="text-gray-300 text-lg">{content.text_box_2}</p>
-          </div>
         )}
 
         {/* Brand Logos */}
