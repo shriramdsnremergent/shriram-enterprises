@@ -351,6 +351,15 @@ async def get_header_bar():
     return header
 
 
+# Get Social Media Links
+@api_router.get("/social-media")
+async def get_social_media():
+    social = await db.social_media_links.find_one({}, {"_id": 0})
+    if not social:
+        return {"facebook_link": "", "instagram_link": "", "whatsapp_link": ""}
+    return social
+
+
 # Get Settings
 @api_router.get("/settings")
 async def get_settings():
