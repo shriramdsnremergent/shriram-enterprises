@@ -594,7 +594,7 @@ async def submit_electrician_registration(data: ElectricianRegistrationCreate):
 async def get_contact_us():
     contact = await db.contact_us.find_one({}, {"_id": 0})
     if not contact:
-        return {"phone": "", "whatsapp": "", "email": ""}
+        return {"phone": "", "whatsapp": "", "email": "", "google_maps_link": ""}
     return contact
 
 
