@@ -109,60 +109,36 @@ function HomePageFixed() {
       {/* Logo Box with Social Media - Sticky Header */}
       <header className="sticky top-0 z-50 bg-blue-900/95 backdrop-blur-sm border-b border-cyan-400/20 py-6 shadow-lg">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex justify-between items-center">
-            {/* Logo - Center */}
-            <div className="flex-1"></div>
-            <div className="flex-1 flex justify-center">
-              {content?.logo_base64 ? (
-                <img src={content.logo_base64} alt="ShriRam Enterprises" className="h-24 w-auto" />
-              ) : (
-                <div className="text-center">
-                  <h1 className="text-4xl font-bold text-white">ShriRam Enterprises</h1>
-                  <p className="text-xl text-cyan-400">The Electrical Super Market</p>
-                </div>
-              )}
-            </div>
-            
-            {/* Social Media - Right */}
-            <div className="flex-1 flex justify-end items-center space-x-3">
-              {socialLinks.map(link => {
-                const Icon = link.platform === 'youtube' ? Youtube :
-                           link.platform === 'instagram' ? Instagram :
-                           link.platform === 'facebook' ? Facebook : null;
-                
-                return Icon ? (
-                  <a key={link.id} href={link.url} target="_blank" rel="noopener noreferrer" 
-                     className="w-10 h-10 bg-blue-800 rounded-full flex items-center justify-center text-cyan-400 hover:bg-cyan-400 hover:text-blue-950 transition">
-                    <Icon className="w-5 h-5" />
-                  </a>
-                ) : null;
-              })}
-              <button
-                onClick={() => setShowElectricianModal(true)}
-                className="w-10 h-10 bg-cyan-500 rounded-full flex items-center justify-center text-blue-950 hover:bg-cyan-400 transition font-bold text-xs"
-              >
-                REG
-              </button>
-            </div>
+      {/* Logo Box - Sticky Header (Image Only) */}
+      <header className="sticky top-0 z-50 bg-blue-900/95 backdrop-blur-sm border-b border-cyan-400/20 py-4 shadow-lg">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="flex justify-center items-center">
+            {content?.logo_base64 ? (
+              <img src={content.logo_base64} alt="ShriRam Enterprises" className="h-20 w-auto" />
+            ) : (
+              <div className="h-20 flex items-center">
+                <span className="text-gray-500">Upload Logo from Admin Panel</span>
+              </div>
+            )}
           </div>
         </div>
       </header>
 
       <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
         
-        {/* Material Grid 1 and Description Box */}
+        {/* Material Grid 1 (Left) and Description Box (Right) */}
         <div className="grid lg:grid-cols-12 gap-6 mb-12">
-          {/* Material Grid 1 - Left */}
-          <div className="lg:col-span-3">
-            <div className="grid grid-cols-2 lg:grid-cols-2 gap-4">
+          {/* Material Grid 1 - Left Side (6 boxes in 1 column) */}
+          <div className="lg:col-span-2">
+            <div className="grid grid-cols-2 lg:grid-cols-1 gap-4">
               {[0, 1, 2, 3, 4, 5].map(boxNum => (
                 <MaterialGridBox key={boxNum} boxImages={grid1[boxNum]} />
               ))}
             </div>
           </div>
           
-          {/* Description Box - Center (Image Module) */}
-          <div className="lg:col-span-9 flex items-center justify-center">
+          {/* Description Box - Right Side */}
+          <div className="lg:col-span-10 flex items-center justify-center">
             {descriptionBoxImage ? (
               <div className="bg-blue-800/40 backdrop-blur-sm border-2 border-cyan-400/40 rounded-2xl p-4 h-full flex items-center justify-center w-full">
                 <img 
