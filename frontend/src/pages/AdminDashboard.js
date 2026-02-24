@@ -1,7 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { Routes, Route, Navigate, useNavigate, NavLink } from 'react-router-dom';
 import { 
-  LayoutDashboard, 
   LogOut,
   Menu,
   X,
@@ -17,7 +16,6 @@ import {
   Wrench,
   SeparatorHorizontal
 } from 'lucide-react';
-import DashboardHome from '../components/admin/DashboardHome';
 import HeaderBarManagement from '../components/admin/HeaderBarManagement';
 import SocialMediaManagement from '../components/admin/SocialMediaManagement';
 import MaterialGridsManagement from '../components/admin/MaterialGridsManagement';
@@ -47,7 +45,6 @@ function AdminDashboard() {
   };
 
   const menuItems = [
-    { path: '/admin/dashboard', icon: <LayoutDashboard className="w-5 h-5" />, label: 'Dashboard' },
     { path: '/admin/header-bar', icon: <PanelTop className="w-5 h-5" />, label: '1. Header Bar' },
     { path: '/admin/social-media', icon: <Share2 className="w-5 h-5" />, label: '2. Social Media' },
     { path: '/admin/material-grids', icon: <Grid3X3 className="w-5 h-5" />, label: '3-4. Material Grids' },
