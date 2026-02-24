@@ -153,6 +153,7 @@ class CustomerEnquiry(BaseModel):
     phone: str
     address: str = ""
     enquiry_for: str = ""
+    email: str = ""
     description: str = ""
     created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
 
@@ -161,6 +162,7 @@ class CustomerEnquiryCreate(BaseModel):
     phone: str
     address: str = ""
     enquiry_for: str = ""
+    email: str = ""
     description: str = ""
 
 
