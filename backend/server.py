@@ -233,6 +233,29 @@ class Settings(BaseModel):
     updated_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
 
 
+# Module Spacing Model
+class ModuleSpacing(BaseModel):
+    model_config = ConfigDict(extra="ignore")
+    spacing_5_6: int = 64   # Gap between Module 5 and 6 (in pixels)
+    spacing_6_7: int = 32   # Gap between Module 6 and 7
+    spacing_7_8: int = 32   # Gap between Module 7 and 8
+    spacing_8_9: int = 32   # Gap between Module 8 and 9
+    spacing_9_10: int = 32  # Gap between Module 9 and 10
+    spacing_10_11: int = 32 # Gap between Module 10 and 11
+    spacing_11_12: int = 32 # Gap between Module 11 and 12
+    spacing_12_13: int = 32 # Gap between Module 12 and 13
+
+class ModuleSpacingUpdate(BaseModel):
+    spacing_5_6: int = 64
+    spacing_6_7: int = 32
+    spacing_7_8: int = 32
+    spacing_8_9: int = 32
+    spacing_9_10: int = 32
+    spacing_10_11: int = 32
+    spacing_11_12: int = 32
+    spacing_12_13: int = 32
+
+
 # Admin User Models
 class AdminUser(BaseModel):
     model_config = ConfigDict(extra="ignore")
