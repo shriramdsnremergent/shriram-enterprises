@@ -410,7 +410,7 @@ function HomePageFixed() {
 
         {/* MODULE 6: Description 1 - Text with formatting */}
         {descBoxes?.description1_visible && descBoxes?.description1_text && (
-          <div>
+          <div className="mt-16">
             <p style={{
               fontFamily: descBoxes.description1_font || 'Arial',
               fontSize: `${descBoxes.description1_size || 18}px`,

@@ -928,15 +928,15 @@ async def add_testimonial(data: TestimonialCreate, admin: str = Depends(get_curr
     if count >= 12:
         raise HTTPException(status_code=400, detail="Maximum 12 testimonials allowed")
     
-    testimonial = Testimonial(
-        customer_name=data.customer_name,
-        review_text=data.review_text,
-        rating=data.rating,
-        image_base64=data.image_base64,
-        order=count
-    )
-    doc = testimonial.model_dump()
-    doc['updated_at'] = doc['updated_at'].isoformat()
+    doc = {
+        "id": str(uuid.uuid4()),
+        "customer_name": data.customer_name,
+        "review_text": data.review_text,
+        "rating": data.rating,
+        "image_base64": data.image_base64,
+        "order": count,
+        "created_at": datetime.now(timezone.utc).isoformat()
+    }
     await db.testimonials.insert_one(doc)
     return {"success": True, "message": "Testimonial added successfully!"}
 
@@ -980,12 +980,26 @@ async def admin_get_customer_enquiries(admin: str = Depends(get_current_admin)):
     enquiries = await db.customer_enquiries.find({}, {"_id": 0}).sort("created_at", -1).to_list(100)
     return enquiries
 
+@api_router.delete("/admin/customer-enquiries/{enquiry_id}")
+async def delete_customer_enquiry(enquiry_id: str, admin: str = Depends(get_current_admin)):
+    result = await db.customer_enquiries.delete_one({"id": enquiry_id})
+    if result.deleted_count == 0:
+        raise HTTPException(status_code=404, detail="Enquiry not found")
+    return {"success": True, "message": "Enquiry deleted successfully!"}
+
 
 # Electrician Registrations Admin (Module 11)
 @api_router.get("/admin/electrician-registrations")
 async def admin_get_electrician_registrations(admin: str = Depends(get_current_admin)):
     registrations = await db.electrician_registrations.find({}, {"_id": 0}).sort("created_at", -1).to_list(100)
     return registrations
+
+@api_router.delete("/admin/electrician-registrations/{registration_id}")
+async def delete_electrician_registration(registration_id: str, admin: str = Depends(get_current_admin)):
+    result = await db.electrician_registrations.delete_one({"id": registration_id})
+    if result.deleted_count == 0:
+        raise HTTPException(status_code=404, detail="Registration not found")
+    return {"success": True, "message": "Registration deleted successfully!"}
 
 
 # Contact Us CRUD (Module 12)
