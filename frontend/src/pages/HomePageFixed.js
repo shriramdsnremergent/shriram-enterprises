@@ -227,7 +227,7 @@ function ElectricianModal({ isOpen, onClose }) {
 
 // Customer Enquiry Form Component
 function CustomerEnquiryForm() {
-  const [formData, setFormData] = useState({ name: '', phone: '', address: '', enquiry_for: '', description: '' });
+  const [formData, setFormData] = useState({ name: '', phone: '', address: '', enquiry_for: '', email: '', description: '' });
   const [loading, setLoading] = useState(false);
   const [success, setSuccess] = useState(false);
   const [phoneError, setPhoneError] = useState('');
@@ -255,7 +255,7 @@ function CustomerEnquiryForm() {
       const response = await axiosInstance.post('/customer-enquiry', formData);
       if (response.data.success) {
         setSuccess(true);
-        setFormData({ name: '', phone: '', address: '', enquiry_for: '', description: '' });
+        setFormData({ name: '', phone: '', address: '', enquiry_for: '', email: '', description: '' });
         setTimeout(() => setSuccess(false), 3000);
       }
     } catch (error) {
@@ -303,6 +303,12 @@ function CustomerEnquiryForm() {
       <div>
         <label className="block text-white text-sm mb-1">Enquiry For</label>
         <input type="text" value={formData.enquiry_for} onChange={(e) => setFormData(prev => ({ ...prev, enquiry_for: e.target.value }))}
+          className="w-full px-4 py-2 rounded-lg bg-blue-800/50 border border-cyan-400/30 text-white" />
+      </div>
+      <div>
+        <label className="block text-white text-sm mb-1">Email</label>
+        <input type="email" value={formData.email} onChange={(e) => setFormData(prev => ({ ...prev, email: e.target.value }))}
+          placeholder="Enter email address"
           className="w-full px-4 py-2 rounded-lg bg-blue-800/50 border border-cyan-400/30 text-white" />
       </div>
       <div>
