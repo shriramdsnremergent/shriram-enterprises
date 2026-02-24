@@ -1073,6 +1073,24 @@ async def update_footer_box(data: FooterBoxUpdate, admin: str = Depends(get_curr
     return {"success": True, "message": "Footer box updated successfully!"}
 
 
+# Module Spacing CRUD
+@api_router.get("/admin/module-spacing")
+async def admin_get_module_spacing(admin: str = Depends(get_current_admin)):
+    spacing = await db.module_spacing.find_one({}, {"_id": 0})
+    if not spacing:
+        return {
+            "spacing_5_6": 64, "spacing_6_7": 32, "spacing_7_8": 32, "spacing_8_9": 32,
+            "spacing_9_10": 32, "spacing_10_11": 32, "spacing_11_12": 32, "spacing_12_13": 32
+        }
+    return spacing
+
+@api_router.put("/admin/module-spacing")
+async def update_module_spacing(data: ModuleSpacingUpdate, admin: str = Depends(get_current_admin)):
+    doc = data.model_dump()
+    await db.module_spacing.update_one({}, {"$set": doc}, upsert=True)
+    return {"success": True, "message": "Module spacing updated successfully!"}
+
+
 # Update Settings
 @api_router.put("/admin/settings")
 async def update_settings(settings: Settings, admin: str = Depends(get_current_admin)):
