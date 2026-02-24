@@ -14,7 +14,8 @@ import {
   Phone,
   LayoutGrid,
   MessageSquare,
-  Wrench
+  Wrench,
+  SeparatorHorizontal
 } from 'lucide-react';
 import DashboardHome from '../components/admin/DashboardHome';
 import HeaderBarManagement from '../components/admin/HeaderBarManagement';
@@ -27,6 +28,7 @@ import ContactUsManagement from '../components/admin/ContactUsManagement';
 import FooterBoxManagement from '../components/admin/FooterBoxManagement';
 import CustomerEnquiriesManagement from '../components/admin/CustomerEnquiriesManagement';
 import ElectricianRegistrationsManagement from '../components/admin/ElectricianRegistrationsManagement';
+import SpacingManagement from '../components/admin/SpacingManagement';
 
 function AdminDashboard() {
   const [sidebarOpen, setSidebarOpen] = useState(false);
