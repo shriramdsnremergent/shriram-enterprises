@@ -155,6 +155,7 @@ function AdminDashboard() {
             <Route path="electrician-registrations" element={<ElectricianRegistrationsManagement />} />
             <Route path="contact-us" element={<ContactUsManagement />} />
             <Route path="footer-box" element={<FooterBoxManagement />} />
+            <Route path="spacing" element={<SpacingManagement />} />
             <Route path="/" element={<Navigate to="/admin/dashboard" replace />} />
           </Routes>
         </div>
