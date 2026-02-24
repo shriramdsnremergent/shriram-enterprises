@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import axiosInstance from '../../api/axios';
-import { RefreshCw, Phone, MapPin, HelpCircle, FileText, Trash2, CheckCircle, AlertCircle } from 'lucide-react';
+import { RefreshCw, Phone, MapPin, HelpCircle, FileText, Trash2, CheckCircle, AlertCircle, Mail } from 'lucide-react';
 
 function CustomerEnquiriesManagement() {
   const [enquiries, setEnquiries] = useState([]);
