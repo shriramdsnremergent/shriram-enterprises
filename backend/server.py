@@ -581,6 +581,7 @@ async def submit_customer_enquiry(data: CustomerEnquiryCreate):
         "phone": data.phone,
         "address": data.address,
         "enquiry_for": data.enquiry_for,
+        "email": data.email,
         "description": data.description,
         "created_at": datetime.now(timezone.utc).isoformat()
     }
