@@ -630,6 +630,18 @@ async def get_footer_box():
     return footer
 
 
+# Get Module Spacing
+@api_router.get("/module-spacing")
+async def get_module_spacing():
+    spacing = await db.module_spacing.find_one({}, {"_id": 0})
+    if not spacing:
+        return {
+            "spacing_5_6": 64, "spacing_6_7": 32, "spacing_7_8": 32, "spacing_8_9": 32,
+            "spacing_9_10": 32, "spacing_10_11": 32, "spacing_11_12": 32, "spacing_12_13": 32
+        }
+    return spacing
+
+
 # Get Settings
 @api_router.get("/settings")
 async def get_settings():
