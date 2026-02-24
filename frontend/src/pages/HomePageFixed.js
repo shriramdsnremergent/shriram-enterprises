@@ -298,6 +298,10 @@ function HomePageFixed() {
   const [brandLogos, setBrandLogos] = useState([]);
   const [contactUs, setContactUs] = useState(null);
   const [footerBox, setFooterBox] = useState(null);
+  const [spacing, setSpacing] = useState({
+    spacing_5_6: 64, spacing_6_7: 32, spacing_7_8: 32, spacing_8_9: 32,
+    spacing_9_10: 32, spacing_10_11: 32, spacing_11_12: 32, spacing_12_13: 32
+  });
   const [loading, setLoading] = useState(true);
   const [showElectricianModal, setShowElectricianModal] = useState(false);
 
@@ -307,7 +311,7 @@ function HomePageFixed() {
 
   const fetchData = async () => {
     try {
-      const [headerRes, socialRes, gridsRes, descRes, testRes, brandsRes, contactRes, footerRes] = await Promise.all([
+      const [headerRes, socialRes, gridsRes, descRes, testRes, brandsRes, contactRes, footerRes, spacingRes] = await Promise.all([
         axiosInstance.get('/header-bar'),
         axiosInstance.get('/social-media'),
         axiosInstance.get('/material-grids'),
@@ -315,7 +319,8 @@ function HomePageFixed() {
         axiosInstance.get('/testimonials'),
         axiosInstance.get('/brand-logos'),
         axiosInstance.get('/contact-us'),
-        axiosInstance.get('/footer-box')
+        axiosInstance.get('/footer-box'),
+        axiosInstance.get('/module-spacing')
       ]);
       setHeaderImage(headerRes.data.image_base64 || null);
       setSocialLinks(socialRes.data);
@@ -325,6 +330,7 @@ function HomePageFixed() {
       setBrandLogos(brandsRes.data || []);
       setContactUs(contactRes.data);
       setFooterBox(footerRes.data);
+      setSpacing(spacingRes.data);
       setLoading(false);
     } catch (error) {
       console.error('Error:', error);
