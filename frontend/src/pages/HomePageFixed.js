@@ -230,9 +230,26 @@ function CustomerEnquiryForm() {
   const [formData, setFormData] = useState({ name: '', phone: '', address: '', enquiry_for: '', description: '' });
   const [loading, setLoading] = useState(false);
   const [success, setSuccess] = useState(false);
+  const [phoneError, setPhoneError] = useState('');
+
+  const handlePhoneChange = (e) => {
+    const value = e.target.value.replace(/\D/g, ''); // Only allow digits
+    if (value.length <= 10) {
+      setFormData(prev => ({ ...prev, phone: value }));
+      if (value.length > 0 && value.length !== 10) {
+        setPhoneError('Phone number must be exactly 10 digits');
+      } else {
+        setPhoneError('');
+      }
+    }
+  };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    if (formData.phone.length !== 10) {
+      setPhoneError('Phone number must be exactly 10 digits');
+      return;
+    }
     setLoading(true);
     try {
       const response = await axiosInstance.post('/customer-enquiry', formData);
@@ -262,9 +279,21 @@ function CustomerEnquiryForm() {
           className="w-full px-4 py-2 rounded-lg bg-blue-800/50 border border-cyan-400/30 text-white" />
       </div>
       <div>
-        <label className="block text-white text-sm mb-1">Phone No</label>
-        <input type="tel" value={formData.phone} onChange={(e) => setFormData(prev => ({ ...prev, phone: e.target.value }))} required
-          className="w-full px-4 py-2 rounded-lg bg-blue-800/50 border border-cyan-400/30 text-white" />
+        <label className="block text-white text-sm mb-1">Phone No (10 digits)</label>
+        <input 
+          type="tel" 
+          value={formData.phone} 
+          onChange={handlePhoneChange} 
+          required
+          maxLength="10"
+          pattern="[0-9]{10}"
+          placeholder="Enter 10 digit phone number"
+          className={`w-full px-4 py-2 rounded-lg bg-blue-800/50 border text-white ${phoneError ? 'border-red-500' : 'border-cyan-400/30'}`} 
+        />
+        {phoneError && <p className="text-red-400 text-xs mt-1">{phoneError}</p>}
+        {formData.phone.length > 0 && !phoneError && (
+          <p className="text-cyan-400 text-xs mt-1">{formData.phone.length}/10 digits</p>
+        )}
       </div>
       <div>
         <label className="block text-white text-sm mb-1">Address</label>
@@ -281,7 +310,7 @@ function CustomerEnquiryForm() {
         <textarea value={formData.description} onChange={(e) => setFormData(prev => ({ ...prev, description: e.target.value }))}
           className="w-full px-4 py-2 rounded-lg bg-blue-800/50 border border-cyan-400/30 text-white" rows="3" />
       </div>
-      <button type="submit" disabled={loading}
+      <button type="submit" disabled={loading || formData.phone.length !== 10}
         className="w-full bg-cyan-500 hover:bg-cyan-400 text-blue-950 py-3 rounded-lg font-bold transition disabled:opacity-50">
         {loading ? 'Submitting...' : 'Submit'}
       </button>
