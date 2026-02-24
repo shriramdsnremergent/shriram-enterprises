@@ -418,7 +418,7 @@ function HomePageFixed() {
         </div>
       </header>
 
-      <main className="max-w-7xl mx-auto px-4 py-8 space-y-8">
+      <main className="max-w-7xl mx-auto px-4 py-8">
         {/* MODULE 3, 4, 5: Material Grids + Description */}
         <div className="flex gap-6">
           {/* MODULE 3: Material Grid 1 */}
@@ -445,7 +445,7 @@ function HomePageFixed() {
 
         {/* MODULE 6: Description 1 - Text with formatting */}
         {descBoxes?.description1_visible && descBoxes?.description1_text && (
-          <div className="mt-16">
+          <div style={{ marginTop: `${spacing.spacing_5_6}px` }}>
             <p style={{
               fontFamily: descBoxes.description1_font || 'Arial',
               fontSize: `${descBoxes.description1_size || 18}px`,
@@ -460,12 +460,14 @@ function HomePageFixed() {
 
         {/* MODULE 7: Testimonials */}
         {testimonials.length > 0 && (
-          <TestimonialCarousel testimonials={testimonials} />
+          <div style={{ marginTop: `${spacing.spacing_6_7}px` }}>
+            <TestimonialCarousel testimonials={testimonials} />
+          </div>
         )}
 
         {/* MODULE 8: Description 2 - Text with formatting */}
         {descBoxes?.description2_visible && descBoxes?.description2_text && (
-          <div>
+          <div style={{ marginTop: `${spacing.spacing_7_8}px` }}>
             <p style={{
               fontFamily: descBoxes.description2_font || 'Arial',
               fontSize: `${descBoxes.description2_size || 18}px`,
@@ -480,7 +482,7 @@ function HomePageFixed() {
 
         {/* MODULE 9: Brand Logos */}
         {brandLogos.length > 0 && (
-          <div className="grid grid-cols-6 md:grid-cols-10 gap-3">
+          <div style={{ marginTop: `${spacing.spacing_8_9}px` }} className="grid grid-cols-6 md:grid-cols-10 gap-3">
             {brandLogos.map((logo) => (
               <div key={logo.id} className="bg-white rounded-lg p-2 aspect-square flex items-center justify-center">
                 <img src={logo.image_base64} alt={logo.name} className="max-w-full max-h-full object-contain" />
@@ -490,13 +492,13 @@ function HomePageFixed() {
         )}
 
         {/* MODULE 10: Customer Enquiry Form - Left Aligned with Border */}
-        <div className="max-w-md border-2 border-cyan-400/50 rounded-xl p-6">
+        <div style={{ marginTop: `${spacing.spacing_9_10}px` }} className="max-w-md border-2 border-cyan-400/50 rounded-xl p-6">
           <h3 className="text-xl font-bold text-white mb-4">Customer Enquiry</h3>
           <CustomerEnquiryForm />
         </div>
 
         {/* MODULE 11: Electrician Corner */}
-        <div className="bg-blue-800/30 rounded-xl p-6">
+        <div style={{ marginTop: `${spacing.spacing_10_11}px` }} className="bg-blue-800/30 rounded-xl p-6">
           <h3 className="text-xl font-bold text-white mb-4">Electrician Corner</h3>
           <button onClick={() => setShowElectricianModal(true)}
             className="bg-cyan-500 hover:bg-cyan-400 text-blue-950 px-6 py-3 rounded-lg font-bold transition">
@@ -506,7 +508,7 @@ function HomePageFixed() {
 
         {/* MODULE 12: Contact Us */}
         {contactUs && (contactUs.phone || contactUs.whatsapp || contactUs.email || contactUs.google_maps_link) && (
-          <div className="bg-blue-800/30 rounded-xl p-6">
+          <div style={{ marginTop: `${spacing.spacing_11_12}px` }} className="bg-blue-800/30 rounded-xl p-6">
             <h3 className="text-xl font-bold text-white mb-4">Contact Us</h3>
             <div className="flex flex-wrap gap-6">
               {contactUs.phone && (
@@ -546,7 +548,7 @@ function HomePageFixed() {
 
         {/* MODULE 13: Footer Box */}
         {footerBox && (footerBox.box1_image || footerBox.box2_image || footerBox.box3_image) && (
-          <div className="grid grid-cols-3 gap-4">
+          <div style={{ marginTop: `${spacing.spacing_12_13}px` }} className="grid grid-cols-3 gap-4">
             {footerBox.box1_image && <img src={footerBox.box1_image} alt="Footer 1" className="w-full h-40 object-contain" />}
             {footerBox.box2_image && <img src={footerBox.box2_image} alt="Footer 2" className="w-full h-40 object-contain" />}
             {footerBox.box3_image && <img src={footerBox.box3_image} alt="Footer 3" className="w-full h-40 object-contain" />}
