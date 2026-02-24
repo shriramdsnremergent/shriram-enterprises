@@ -141,7 +141,6 @@ function AdminDashboard() {
       <main className="flex-1 md:ml-0 pt-16 md:pt-0">
         <div className="p-6">
           <Routes>
-            <Route path="dashboard" element={<DashboardHome />} />
             <Route path="header-bar" element={<HeaderBarManagement />} />
             <Route path="social-media" element={<SocialMediaManagement />} />
             <Route path="material-grids" element={<MaterialGridsManagement />} />
@@ -153,7 +152,8 @@ function AdminDashboard() {
             <Route path="contact-us" element={<ContactUsManagement />} />
             <Route path="footer-box" element={<FooterBoxManagement />} />
             <Route path="spacing" element={<SpacingManagement />} />
-            <Route path="/" element={<Navigate to="/admin/dashboard" replace />} />
+            <Route path="/" element={<Navigate to="/admin/header-bar" replace />} />
+            <Route path="dashboard" element={<Navigate to="/admin/header-bar" replace />} />
           </Routes>
         </div>
       </main>
