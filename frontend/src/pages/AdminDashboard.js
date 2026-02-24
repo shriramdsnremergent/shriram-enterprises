@@ -58,6 +58,7 @@ function AdminDashboard() {
     { path: '/admin/electrician-registrations', icon: <Wrench className="w-5 h-5" />, label: '11. Electrician Reg.' },
     { path: '/admin/contact-us', icon: <Phone className="w-5 h-5" />, label: '12. Contact Us' },
     { path: '/admin/footer-box', icon: <LayoutGrid className="w-5 h-5" />, label: '13. Footer Box' },
+    { path: '/admin/spacing', icon: <SeparatorHorizontal className="w-5 h-5" />, label: 'Spacing' },
   ];
 
   return (
