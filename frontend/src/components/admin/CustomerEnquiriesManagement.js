@@ -121,6 +121,11 @@ function CustomerEnquiriesManagement() {
                   <HelpCircle className="w-4 h-4 text-cyan-400" />
                   <span>Enquiry For: {enquiry.enquiry_for || 'N/A'}</span>
                 </div>
+                
+                <div className="flex items-center space-x-2 text-gray-300">
+                  <Mail className="w-4 h-4 text-cyan-400" />
+                  <span>{enquiry.email || 'N/A'}</span>
+                </div>
               </div>
               
               {enquiry.description && (
